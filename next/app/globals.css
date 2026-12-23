@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/* ================================================================
+   Happy NonVeg Pickles – Design Tokens
+   Extracted from original HTML CSS variables
+================================================================ */
+:root {
+  /* Brand */
+  --brand-primary: #E61D26;
+  --brand-secondary: #c01820;
+  --brand-gradient: linear-gradient(135deg, #E61D26 0%, #c01820 100%);
+
+  /* Surfaces */
+  --page-bg: #ffffff;
+  --surface-card: #ffffff;
+  --surface-light: #f9f9f9;
+  --surface-hover: #f5f5f5;
+  --border-subtle: #e5e5e5;
+
+  /* Text */
+  --text-primary: #000000;
+  --text-secondary: #333333;
+  --text-light: #666666;
+
+  /* Shadows */
+  --shadow-premium: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 5px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.05);
+  --shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.10);
+  --shadow-modal: 0 25px 50px -12px rgba(0, 0, 0, 0.20);
+
+  /* Layout */
+  --header-height-desktop: 80px;
+  --navbar-height-mobile: 70px;
+
+  /* Success / Danger */
+  --success-color: #4a9c7d;
+
+  /* Tailwind / theme aliases */
+  --background: var(--page-bg);
+  --foreground: var(--text-primary);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--brand-primary);
+  --color-brand-dark: var(--brand-secondary);
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.brand-gradient {
+  background: var(--brand-gradient);
+}
+
+.shadow-premium {
+  box-shadow: var(--shadow-premium);
+}
+
+.shadow-light {
+  box-shadow: var(--shadow-light);
+}
