@@ -42,6 +42,13 @@ export interface LandingMaster {
   [key: string]: unknown;
 }
 
+export interface ProductVariant {
+  weight?: string;
+  price?: number;
+  mrp?: number;
+  [key: string]: unknown;
+}
+
 /** Product as stored under categories/{id}.products map */
 export interface CategoryProduct {
   id: string;
@@ -52,6 +59,7 @@ export interface CategoryProduct {
   maxPrice?: number;
   sortOrder?: number;
   isavailable?: boolean;
+  variants?: ProductVariant[];
   [key: string]: unknown;
 }
 
