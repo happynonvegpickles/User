@@ -3,7 +3,7 @@
 **Source Repo:** https://github.com/happynonvegpickles/User  
 **Target Stack:** Next.js (App Router) + TypeScript + React + Tailwind  
 **Date:** 2026-12-23  
-**Last Updated:** 2026-12-23 23:05 IST
+**Last Updated:** 2026-12-23 23:15 IST
 
 ---
 
@@ -11,116 +11,90 @@
 
 | Phase | Name | Status | Notes |
 |-------|------|--------|-------|
-| 0 | Preparation | **COMPLETED** | Next.js scaffold created under `/next` folder in this repo |
-| 1 | Shared Foundation | Pending | Navbar, Icon, useCart, useAuth, layout |
-| 2 | Home Page | Pending | Hero, Top Selling, Combos, Categories |
-| 3 | Shop Page | Pending | Product grid + filters |
-| 4 | Product Detail | Pending | `/product/[id]` |
-| 5 | Auth & Account | Pending | Auth modal + profile |
-| 6 | Polish & Optimization | Pending | Images, a11y, performance |
-| 7 | Optional / Future | Pending | Checkout, orders, admin |
+| 0 | Preparation | **COMPLETED** | Next.js scaffold under `/next` |
+| 1 | Shared Foundation | **IN PROGRESS** | Icon, useCart, useAuth, Navbar done; wishlist + polish remaining |
+| 2 | Home Page | Pending | |
+| 3 | Shop Page | Pending | |
+| 4 | Product Detail | Pending | |
+| 5 | Auth & Account | Pending | |
+| 6 | Polish & Optimization | Pending | |
+| 7 | Optional / Future | Pending | |
 
 **How to continue in a new chat:**  
 1. Read this `task.md`.  
-2. The Next.js code lives in the `next/` directory of this repository.  
-3. Pick up from the first unchecked item in the current phase.  
-4. After completing work, update the Status Tracker and checkboxes, then commit.
+2. Code lives in the `next/` directory.  
+3. Continue from the first unchecked item below.  
+4. After work, update Status Tracker + checkboxes and commit.
 
 ---
 
-## 1. Current Codebase Analysis
+## Phase 0 – Preparation ✅ COMPLETED
+- [x] Next.js + TypeScript + Tailwind scaffold
+- [x] Assets copied to `next/public/assets/`
+- [x] Firebase env config
+- [x] TypeScript interfaces
+- [x] Design tokens + fonts
 
-### File Structure
-```
-User/
-├── assets/               # Original SVGs + logo
-├── index.html / shop.html / view.html / navbar.html
-├── task.md               # This plan
-└── next/                 # ← NEW Next.js + TypeScript scaffold (Phase 0 done)
-```
+## Phase 1 – Shared Foundation (IN PROGRESS)
 
-### Key Observations
-- 4 monolithic HTML files with extreme duplication (navbar, CSS, Firebase config, cart logic)
-- Firebase Auth + Firestore (`collectionGroup('products')`, `landing_page/master`)
-- Cart in localStorage under key `hnvp_cart`
-- Dual-icon SVG system, separate desktop/mobile nav trees
-- Brand: #E61D26 / #c01820, fonts DM Sans + Cormorant + IBM Plex
+### Done
+- [x] `components/ui/Icon.tsx` – dual-icon system (default + fill)
+- [x] `lib/utils/cn.ts` – className helper
+- [x] `lib/hooks/useCart.ts` – localStorage (`hnvp_cart`) + badge totals
+- [x] `lib/hooks/useAuth.ts` – Firebase Auth listener + signIn/signUp/Google/signOut
+- [x] `components/layout/Navbar.tsx` – desktop + mobile drawer, cart popup, profile dropdown
+- [x] Wired Navbar into `app/layout.tsx`
 
----
+### Still to do in Phase 1
+- [ ] `cd next && npm install` (ensure firebase + deps are installed)
+- [ ] `lib/hooks/useWishlist.ts`
+- [ ] Improve SearchBar (live search against products)
+- [ ] Skeleton loader component
+- [ ] Auth modal (can be part of Phase 5 if preferred)
+- [ ] Basic visual polish / hover states on icons via CSS
 
-## 2. Migration Goals
-Eliminate duplication, full TypeScript, Next.js App Router, keep UX, secure Firebase via env, scalable structure.
-
----
-
-## 3. Target Architecture (under `next/`)
-
-```
-next/
-├── app/layout.tsx, page.tsx, globals.css
-├── components/layout/  components/ui/
-├── lib/firebase/  lib/types/  lib/hooks/  lib/utils/
-├── public/assets/      # all original icons + logo
-├── .env.local.example
-├── package.json        # next, react, firebase, tailwind, typescript
-└── README.md
-```
-
----
-
-## 4. Phased Task List
-
-### Phase 0 – Preparation ✅ COMPLETED (2026-12-23)
-- [x] Create Next.js project with TypeScript + Tailwind
-- [x] Copy assets into public/assets
-- [x] Firebase config via env vars
-- [x] Core TypeScript interfaces (Product, CartItem, etc.)
-- [x] Design tokens in globals.css
-- [x] Fonts setup + basic README + continuity notes
-
-### Phase 1 – Shared Foundation (NEXT TO DO)
-- [ ] cd next && npm install
-- [ ] components/ui/Icon.tsx (dual-icon system)
-- [ ] Navbar (desktop + mobile drawer)
-- [ ] CartPopup, ProfileDropdown, SearchBar, MobileDrawer
-- [ ] useCart (key = hnvp_cart), useAuth, useWishlist
-- [ ] Wire layout.tsx with Navbar + providers
-- [ ] Skeleton loader
-
-### Phase 2 – Home Page
+## Phase 2 – Home Page
 - [ ] Hero Slider, Top Selling, Combo Offer, Category blocks, Promo popup
 
-### Phase 3 – Shop Page
-- [ ] /shop + ProductCard + filters + search
+## Phase 3 – Shop Page
+- [ ] `/shop` + ProductCard + filters + search
 
-### Phase 4 – Product Detail
-- [ ] /product/[id] + quantity + wishlist + generateMetadata
+## Phase 4 – Product Detail
+- [ ] `/product/[id]` + quantity + wishlist + generateMetadata
 
-### Phase 5 – Auth & Account
+## Phase 5 – Auth & Account
 - [ ] Auth Modal + account page + wishlist sync
 
-### Phase 6 – Polish
+## Phase 6 – Polish
 - [ ] next/image, a11y, Lighthouse, clean secrets
 
-### Phase 7 – Future
+## Phase 7 – Future
 - [ ] Checkout, orders, admin, PWA
 
 ---
 
-## 5. Data Model (already in next/lib/types/product.ts)
+## Key Files Created in Phase 1
 
-See Product, CartItem, BadgeConfig, UserProfile interfaces.
+```
+next/
+├── components/
+│   ├── ui/Icon.tsx
+│   └── layout/Navbar.tsx
+├── lib/
+│   ├── hooks/useCart.ts
+│   ├── hooks/useAuth.ts
+│   └── utils/cn.ts
+└── app/layout.tsx   (now includes <Navbar />)
+```
+
+## Immediate Next Actions
+
+1. Finish remaining Phase 1 items (wishlist hook, search, skeleton).
+2. Or start Phase 2 (Home page sections) if Navbar is good enough.
+3. Always `npm install` inside `next/` before running `npm run dev`.
 
 ---
 
-## 6. Immediate Next Actions (for next AI session)
-
-1. `cd next && npm install`
-2. Implement Icon component using public/assets/
-3. Build shared Navbar + useCart
-4. Update this Status Tracker and commit.
-
----
-
-**Owner:** You + AI pair  
-**Remaining effort after Phase 0:** ~8–12 focused days.
+**Cart key:** `hnvp_cart` (compatible with old site)  
+**Brand:** #E61D26  
+**Firebase project:** happynonvegpickles-f2636
