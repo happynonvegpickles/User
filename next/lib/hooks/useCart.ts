@@ -64,37 +64,61 @@ export function useCart() {
   }, []);
 
   const addItem = useCallback(
-    (item: Omit<CartItem, "quantity"> & { quantity?: number }) => {
+    (item: Omit<CartItem, "quantity" | "uniqueId"> & { quantity?: number }) => {
+      const uniqueId =
+        item.uniqueId ??
+        `${item.productId}_${item.weight || "default"}`;
       setCart((prev) => {
-        const existing = prev.find((i) => i.productId === item.productId);
+        const existing = prev.find(
+          (i) =>
+            (i.uniqueId && i.uniqueId === uniqueId) ||
+            (i.productId === item.productId &&
+              (i.weight || "default") === (item.weight || "default"))
+        );
         if (existing) {
           return prev.map((i) =>
-            i.productId === item.productId
+            ((i.uniqueId && i.uniqueId === uniqueId) ||
+              (i.productId === item.productId &&
+                (i.weight || "default") === (item.weight || "default")))
               ? { ...i, quantity: i.quantity + (item.quantity ?? 1) }
               : i
           );
         }
-        return [...prev, { ...item, quantity: item.quantity ?? 1 }];
+        return [
+          ...prev,
+          { ...item, uniqueId, quantity: item.quantity ?? 1 },
+        ];
       });
     },
     [setCart]
   );
 
   const removeItem = useCallback(
-    (productId: string) => {
-      setCart((prev) => prev.filter((i) => i.productId !== productId));
+    (productIdOrUniqueId: string) => {
+      setCart((prev) =>
+        prev.filter(
+          (i) =>
+            i.productId !== productIdOrUniqueId &&
+            i.uniqueId !== productIdOrUniqueId
+        )
+      );
     },
     [setCart]
   );
 
   const updateQuantity = useCallback(
-    (productId: string, quantity: number) => {
+    (productIdOrUniqueId: string, quantity: number) => {
       if (quantity <= 0) {
-        removeItem(productId);
+        removeItem(productIdOrUniqueId);
         return;
       }
       setCart((prev) =>
-        prev.map((i) => (i.productId === productId ? { ...i, quantity } : i))
+        prev.map((i) =>
+          i.productId === productIdOrUniqueId ||
+          i.uniqueId === productIdOrUniqueId
+            ? { ...i, quantity }
+            : i
+        )
       );
     },
     [setCart, removeItem]
