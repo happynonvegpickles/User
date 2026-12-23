@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import { DM_Sans, Cormorant_Garamond, IBM_Plex_Sans } from "next/font/google";
+import "./globals.css";
+
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+const ibmPlex = IBM_Plex_Sans({
+  variable: "--font-ibm-plex",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "Happy NonVeg Pickles | Authentic Taste",
+    template: "%s | Happy NonVeg Pickles",
+  },
+  description: "Authentic non-veg pickles delivered to your door. Spicy, tangy, and made with love.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${dmSans.variable} ${cormorant.variable} ${ibmPlex.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col font-sans">
+        {/* Navbar will be added in Phase 1 */}
+        <main className="flex-1">{children}</main>
+      </body>
+    </html>
+  );
+}
