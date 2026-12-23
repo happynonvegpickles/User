@@ -2,8 +2,7 @@
 
 **Source Repo:** https://github.com/happynonvegpickles/User  
 **Target Stack:** Next.js (App Router) + TypeScript + React + Tailwind  
-**Date:** 2026-12-23  
-**Last Updated:** 2026-12-23 23:15 IST
+**Last Updated:** 2026-12-23 23:20 IST
 
 ---
 
@@ -11,9 +10,9 @@
 
 | Phase | Name | Status | Notes |
 |-------|------|--------|-------|
-| 0 | Preparation | **COMPLETED** | Next.js scaffold under `/next` |
-| 1 | Shared Foundation | **IN PROGRESS** | Icon, useCart, useAuth, Navbar done; wishlist + polish remaining |
-| 2 | Home Page | Pending | |
+| 0 | Preparation | **COMPLETED** | Scaffold under `/next` |
+| 1 | Shared Foundation | **COMPLETED** | Icon, hooks, Navbar, Search, Skeleton done |
+| 2 | Home Page | **NEXT** | Hero, Top Selling, Combos, Categories |
 | 3 | Shop Page | Pending | |
 | 4 | Product Detail | Pending | |
 | 5 | Auth & Account | Pending | |
@@ -22,79 +21,76 @@
 
 **How to continue in a new chat:**  
 1. Read this `task.md`.  
-2. Code lives in the `next/` directory.  
-3. Continue from the first unchecked item below.  
-4. After work, update Status Tracker + checkboxes and commit.
+2. Code lives in `next/`.  
+3. Start Phase 2 (Home page sections).  
+4. Update this tracker after work and commit.
 
 ---
 
-## Phase 0 – Preparation ✅ COMPLETED
-- [x] Next.js + TypeScript + Tailwind scaffold
-- [x] Assets copied to `next/public/assets/`
-- [x] Firebase env config
-- [x] TypeScript interfaces
-- [x] Design tokens + fonts
+## Phase 0 ✅ COMPLETED
+- Next.js + TS + Tailwind, assets, Firebase env, types, design tokens, fonts
 
-## Phase 1 – Shared Foundation (IN PROGRESS)
+## Phase 1 ✅ COMPLETED
 
-### Done
-- [x] `components/ui/Icon.tsx` – dual-icon system (default + fill)
-- [x] `lib/utils/cn.ts` – className helper
-- [x] `lib/hooks/useCart.ts` – localStorage (`hnvp_cart`) + badge totals
-- [x] `lib/hooks/useAuth.ts` – Firebase Auth listener + signIn/signUp/Google/signOut
-- [x] `components/layout/Navbar.tsx` – desktop + mobile drawer, cart popup, profile dropdown
-- [x] Wired Navbar into `app/layout.tsx`
+### Files created / updated
+```
+next/components/ui/Icon.tsx          # dual-icon system
+next/components/ui/Skeleton.tsx      # card / hero / text skeletons
+next/components/layout/Navbar.tsx    # desktop + mobile drawer + cart + profile
+next/components/layout/SearchBar.tsx # live product search dropdown
+next/lib/hooks/useCart.ts            # localStorage hnvp_cart
+next/lib/hooks/useAuth.ts            # Firebase Auth
+next/lib/hooks/useWishlist.ts        # Firestore per-user wishlist
+next/lib/hooks/useProducts.ts        # collectionGroup products + search
+next/lib/utils/cn.ts
+next/app/layout.tsx                  # includes <Navbar />
+```
 
-### Still to do in Phase 1
-- [ ] `cd next && npm install` (ensure firebase + deps are installed)
-- [ ] `lib/hooks/useWishlist.ts`
-- [ ] Improve SearchBar (live search against products)
-- [ ] Skeleton loader component
-- [ ] Auth modal (can be part of Phase 5 if preferred)
-- [ ] Basic visual polish / hover states on icons via CSS
+### Checklist
+- [x] Icon dual system
+- [x] useCart / useAuth / useWishlist / useProducts
+- [x] Navbar (desktop + mobile)
+- [x] Cart popup + profile dropdown
+- [x] Live SearchBar
+- [x] Skeleton components
+- [x] Wired into layout
 
-## Phase 2 – Home Page
-- [ ] Hero Slider, Top Selling, Combo Offer, Category blocks, Promo popup
+**Note:** Run `cd next && npm install` before `npm run dev` (firebase dependency).
+
+---
+
+## Phase 2 – Home Page (NEXT TO DO)
+
+- [ ] Hero Slider (Client Component, autoplay, data from Firestore `landing_page/master`)
+- [ ] Top Selling section
+- [ ] Combo Offer section
+- [ ] Category blocks
+- [ ] Promo popup (optional)
+- [ ] Loading skeletons while data loads
+- [ ] Match original visual design as closely as possible
+
+---
 
 ## Phase 3 – Shop Page
-- [ ] `/shop` + ProductCard + filters + search
+- [ ] `/shop` route + ProductCard + filters + search
 
 ## Phase 4 – Product Detail
 - [ ] `/product/[id]` + quantity + wishlist + generateMetadata
 
 ## Phase 5 – Auth & Account
-- [ ] Auth Modal + account page + wishlist sync
+- [ ] Auth Modal + account page
 
 ## Phase 6 – Polish
-- [ ] next/image, a11y, Lighthouse, clean secrets
+- [ ] next/image tuning, a11y, Lighthouse
 
 ## Phase 7 – Future
 - [ ] Checkout, orders, admin, PWA
 
 ---
 
-## Key Files Created in Phase 1
-
-```
-next/
-├── components/
-│   ├── ui/Icon.tsx
-│   └── layout/Navbar.tsx
-├── lib/
-│   ├── hooks/useCart.ts
-│   ├── hooks/useAuth.ts
-│   └── utils/cn.ts
-└── app/layout.tsx   (now includes <Navbar />)
-```
-
-## Immediate Next Actions
-
-1. Finish remaining Phase 1 items (wishlist hook, search, skeleton).
-2. Or start Phase 2 (Home page sections) if Navbar is good enough.
-3. Always `npm install` inside `next/` before running `npm run dev`.
-
----
-
-**Cart key:** `hnvp_cart` (compatible with old site)  
-**Brand:** #E61D26  
-**Firebase project:** happynonvegpickles-f2636
+## Key Constants
+- Cart key: `hnvp_cart`
+- Brand: `#E61D26`
+- Firebase: `happynonvegpickles-f2636`
+- Products: `collectionGroup('products')`
+- Landing data: `landing_page/master` doc
