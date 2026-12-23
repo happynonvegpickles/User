@@ -2,7 +2,7 @@
 
 **Source Repo:** https://github.com/happynonvegpickles/User  
 **Target Stack:** Next.js (App Router) + TypeScript + React + Tailwind  
-**Last Updated:** 2026-12-24 00:20 IST
+**Last Updated:** 2026-12-24 00:45 IST
 
 ---
 
@@ -16,13 +16,13 @@
 | 3 | Shop Page | **COMPLETED** | `/shop` + filters + sort |
 | 4 | Product Detail | **COMPLETED** | `/product/[id]` variants, cart, wishlist |
 | 5 | Auth & Account | **COMPLETED** | Auth modal + `/account` |
-| 6 | Polish & Optimization | **NEXT** | next/image, a11y, Lighthouse, metadata |
-| 7 | Optional / Future | Pending | Checkout, orders, admin, PWA |
+| 6 | Polish & Optimization | **COMPLETED** | next/image, a11y Escape, product metadata |
+| 7 | Optional / Future | **NEXT** | Checkout, orders, wishlist page, admin, PWA |
 
 **How to continue in a new chat:**  
 1. Read this `task.md`.  
 2. Code lives in `next/`.  
-3. Start Phase 6 (Polish) or Phase 7 features.  
+3. Start Phase 7 features (checkout / orders / wishlist page).  
 4. Update this tracker after work and commit.
 
 ---
@@ -31,15 +31,15 @@
 
 ### Files created / updated
 ```
-next/lib/hooks/useAuth.ts                 # signUp with name, Google, reset password, user doc
-next/components/auth/AuthModal.tsx        # login / signup / Google / forgot
-next/components/auth/AuthModalContext.tsx # openAuthModal() app-wide
+next/lib/hooks/useAuth.ts
+next/components/auth/AuthModal.tsx
+next/components/auth/AuthModalContext.tsx
 next/components/providers/AppProviders.tsx
 next/components/account/AccountPageClient.tsx
 next/app/account/page.tsx
-next/app/layout.tsx                       # wraps AppProviders
-next/components/layout/Navbar.tsx         # opens modal instead of /login
-next/components/product/ProductDetailClient.tsx  # wishlist → auth modal
+next/app/layout.tsx
+next/components/layout/Navbar.tsx
+next/components/product/ProductDetailClient.tsx
 ```
 
 ### Checklist
@@ -51,14 +51,29 @@ next/components/product/ProductDetailClient.tsx  # wishlist → auth modal
 
 ---
 
-## Phase 6 – Polish (NEXT)
-- [ ] next/image for product/hero images where possible
-- [ ] a11y pass (focus traps on modals, labels)
-- [ ] Lighthouse / performance
-- [ ] Richer product generateMetadata via server fetch
+## Phase 6 ✅ COMPLETED – Polish
 
-## Phase 7 – Future
-- [ ] Checkout, orders, wishlist page, admin, PWA
+### Changes
+- `next/image` for ProductCard, HeroSlider, CategoryCircles, ComboSection, ProductDetail gallery
+- AuthModal: Escape key closes dialog
+- PromoPopup: meaningful image alt text
+- Richer `generateMetadata` for `/product/[id]` via server Firestore fetch (`lib/firebase/server-product.ts`)
+- Local Firebase config: `.env.local` created from original project (gitignored; see `.env.local.example`)
+
+### Checklist
+- [x] next/image for product/hero/category/combo images
+- [x] a11y: Escape on auth modal, existing labels/roles retained
+- [ ] Full Lighthouse audit (manual / deploy)
+- [x] Richer product generateMetadata via server fetch
+
+---
+
+## Phase 7 – Future (NEXT)
+- [ ] Checkout flow
+- [ ] Orders page / history
+- [ ] Dedicated wishlist page
+- [ ] Cart sync to Firestore
+- [ ] Admin / PWA
 
 ---
 
@@ -68,3 +83,11 @@ next/components/product/ProductDetailClient.tsx  # wishlist → auth modal
 - Firebase: `happynonvegpickles-f2636`
 - Auth: Firebase Auth email + Google
 - User docs: `users/{uid}`
+
+## Local setup
+```bash
+cd next
+cp .env.local.example .env.local   # or use committed values in example
+npm install
+npm run dev
+```

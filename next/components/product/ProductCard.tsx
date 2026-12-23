@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { getBadge } from "@/lib/constants/badges";
 import type { CategoryProduct } from "@/lib/types/landing";
 import { cn } from "@/lib/utils/cn";
+
+const PLACEHOLDER = "https://placehold.co/400x500?text=Pickle";
 
 interface ProductCardProps {
   product: CategoryProduct;
@@ -63,16 +66,13 @@ export function ProductCard({
               })}
             </div>
           )}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={product.image || "https://placehold.co/400x500?text=Pickle"}
+          <Image
+            src={product.image || PLACEHOLDER}
             alt={product.name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src =
-                "https://placehold.co/400x500?text=Pickle";
-            }}
           />
         </div>
 

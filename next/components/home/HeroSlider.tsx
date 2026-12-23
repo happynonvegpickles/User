@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import type { HeroSlide } from "@/lib/types/landing";
 import { cn } from "@/lib/utils/cn";
 
@@ -52,12 +53,13 @@ export function HeroSlider({ slides, autoplayMs = 5000 }: HeroSliderProps) {
             aria-label={`Slide ${i + 1} of ${count}`}
             aria-hidden={i !== index}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={s.image}
               alt={s.title || s.btnName || `Banner ${i + 1}`}
-              className="w-full h-full object-cover"
-              loading={i === 0 ? "eager" : "lazy"}
+              fill
+              sizes="100vw"
+              className="object-cover"
+              priority={i === 0}
             />
             {s.btnName && s.btnLink && (
               <div className="absolute bottom-11 left-13 max-md:bottom-6 max-md:left-1/2 max-md:-translate-x-1/2">

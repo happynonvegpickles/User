@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import type { CategoryDoc } from "@/lib/types/landing";
 import { cn } from "@/lib/utils/cn";
 
@@ -35,13 +36,13 @@ export function CategoryCircles({ categories }: CategoryCirclesProps) {
               onClick={() => scrollTo(c.id)}
               className="category-circle-item flex flex-col items-center gap-3 min-w-[120px] sm:min-w-[140px] cursor-pointer group"
             >
-              <div className="category-circle w-[120px] h-[120px] sm:w-[140px] sm:h-[140px] md:w-[160px] md:h-[160px] rounded-full border-[3px] border-transparent overflow-hidden bg-white p-1 shadow-[0_4px_14px_rgba(0,0,0,0.07)] transition-all duration-200 group-hover:border-[var(--brand-primary)] group-hover:-translate-y-1 group-hover:shadow-[0_10px_20px_rgba(230,29,38,0.15)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="category-circle relative w-[120px] h-[120px] sm:w-[140px] sm:h-[140px] md:w-[160px] md:h-[160px] rounded-full border-[3px] border-transparent overflow-hidden bg-white p-1 shadow-[0_4px_14px_rgba(0,0,0,0.07)] transition-all duration-200 group-hover:border-[var(--brand-primary)] group-hover:-translate-y-1 group-hover:shadow-[0_10px_20px_rgba(230,29,38,0.15)]">
+                <Image
                   src={c.image || "https://placehold.co/200"}
                   alt={c.name}
-                  className="w-full h-full object-cover rounded-full"
-                  loading="lazy"
+                  fill
+                  sizes="160px"
+                  className="object-cover rounded-full"
                 />
               </div>
               <span className="text-sm sm:text-[15px] font-semibold text-center text-[var(--text-primary)]">

@@ -68,7 +68,7 @@ export function PromoPopup({ config }: PromoPopupProps) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={config.image}
-            alt=""
+            alt={config.title || "Promotion"}
             className="w-full aspect-[16/10] object-cover"
           />
         )}

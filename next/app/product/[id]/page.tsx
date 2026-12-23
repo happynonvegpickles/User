@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
+import { fetchProductMeta } from "@/lib/firebase/server-product";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -7,15 +8,24 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
+  const meta = await fetchProductMeta(id);
+
+  if (!meta) {
+    return {
+      title: "Product",
+      description: "Authentic non-veg pickle details from Happy NonVeg Pickles.",
+    };
+  }
+
   return {
-    title: "Product",
-    description: "Authentic non-veg pickle details from Happy NonVeg Pickles.",
+    title: meta.name,
+    description:
+      meta.description ||
+      `${meta.name} — authentic non-veg pickle from Happy NonVeg Pickles.`,
     openGraph: {
-      title: "Product | Happy NonVeg Pickles",
-    },
-    // Client-loaded product; richer metadata can be added with a server Firebase fetch later
-    other: {
-      "product-id": id,
+      title: `${meta.name} | Happy NonVeg Pickles`,
+      description: meta.description,
+      images: meta.image ? [{ url: meta.image }] : undefined,
     },
   };
 }

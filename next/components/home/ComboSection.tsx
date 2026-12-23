@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import Image from "next/image";
 import type { ComboDoc } from "@/lib/types/landing";
 import { cn } from "@/lib/utils/cn";
 
@@ -109,12 +110,12 @@ export function ComboSection({ combo }: ComboSectionProps) {
                   )}
                 >
                   <div className="w-full aspect-square rounded-xl overflow-hidden bg-[var(--surface-light)] relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <Image
                       src={item.image || "https://placehold.co/200"}
                       alt={item.name}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
+                      fill
+                      sizes="(max-width: 640px) 25vw, 150px"
+                      className="object-cover"
                     />
                     {isSel && (
                       <div className="absolute inset-0 bg-[var(--brand-primary)]/20 flex items-center justify-center">

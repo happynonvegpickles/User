@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useProduct } from "@/lib/hooks/useProduct";
 import { useCart } from "@/lib/hooks/useCart";
 import { useWishlist } from "@/lib/hooks/useWishlist";
@@ -197,10 +198,11 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                         : "border-transparent opacity-70 hover:opacity-100"
                     )}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <Image
                       src={img}
-                      alt=""
+                      alt={`${title} thumbnail ${i + 1}`}
+                      width={64}
+                      height={64}
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -208,11 +210,13 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
               </div>
             )}
             <div className="flex-1 relative aspect-[4/5] rounded-2xl overflow-hidden bg-white border border-[var(--border-subtle)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={images[activeIdx]}
+              <Image
+                src={images[activeIdx] || "https://placehold.co/400x500?text=Pickle"}
                 alt={title}
-                className="w-full h-full object-cover"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+                priority
               />
               {images.length > 1 && (
                 <>
