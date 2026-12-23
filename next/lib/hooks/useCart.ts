@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { CART_STORAGE_KEY } from "@/lib/firebase/config";
 import type { CartItem } from "@/lib/types/product";
 
@@ -19,11 +19,9 @@ function readCart(): CartItem[] {
 function writeCart(items: CartItem[]) {
   if (typeof window === "undefined") return;
   localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-  // Notify other hooks / tabs
   window.dispatchEvent(new Event("hnvp-cart-change"));
 }
 
-// Simple external store so multiple components stay in sync
 let cachedCart: CartItem[] = [];
 const listeners = new Set<() => void>();
 
@@ -45,7 +43,6 @@ function notify() {
   listeners.forEach((l) => l());
 }
 
-// Initialize on client
 if (typeof window !== "undefined") {
   cachedCart = readCart();
   window.addEventListener("storage", (e) => {
@@ -54,20 +51,51 @@ if (typeof window !== "undefined") {
   window.addEventListener("hnvp-cart-change", notify);
 }
 
+/** Merge two carts by uniqueId, summing quantities. */
+export function mergeCartItems(a: CartItem[], b: CartItem[]): CartItem[] {
+  const map = new Map<string, CartItem>();
+  const put = (item: CartItem) => {
+    const key =
+      item.uniqueId || `${item.productId}_${item.weight || "default"}`;
+    const existing = map.get(key);
+    if (existing) {
+      map.set(key, {
+        ...existing,
+        ...item,
+        uniqueId: key,
+        quantity: existing.quantity + item.quantity,
+      });
+    } else {
+      map.set(key, { ...item, uniqueId: key });
+    }
+  };
+  a.forEach(put);
+  b.forEach(put);
+  return Array.from(map.values());
+}
+
+/** Replace local cart (used by cloud sync). */
+export function replaceLocalCart(items: CartItem[]) {
+  writeCart(items);
+  notify();
+}
+
 export function useCart() {
   const cart = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  const setCart = useCallback((updater: CartItem[] | ((prev: CartItem[]) => CartItem[])) => {
-    const next = typeof updater === "function" ? updater(readCart()) : updater;
-    writeCart(next);
-    notify();
-  }, []);
+  const setCart = useCallback(
+    (updater: CartItem[] | ((prev: CartItem[]) => CartItem[])) => {
+      const next = typeof updater === "function" ? updater(readCart()) : updater;
+      writeCart(next);
+      notify();
+    },
+    []
+  );
 
   const addItem = useCallback(
     (item: Omit<CartItem, "quantity" | "uniqueId"> & { quantity?: number }) => {
       const uniqueId =
-        item.uniqueId ??
-        `${item.productId}_${item.weight || "default"}`;
+        item.uniqueId ?? `${item.productId}_${item.weight || "default"}`;
       setCart((prev) => {
         const existing = prev.find(
           (i) =>
@@ -77,17 +105,14 @@ export function useCart() {
         );
         if (existing) {
           return prev.map((i) =>
-            ((i.uniqueId && i.uniqueId === uniqueId) ||
-              (i.productId === item.productId &&
-                (i.weight || "default") === (item.weight || "default")))
+            (i.uniqueId && i.uniqueId === uniqueId) ||
+            (i.productId === item.productId &&
+              (i.weight || "default") === (item.weight || "default"))
               ? { ...i, quantity: i.quantity + (item.quantity ?? 1) }
               : i
           );
         }
-        return [
-          ...prev,
-          { ...item, uniqueId, quantity: item.quantity ?? 1 },
-        ];
+        return [...prev, { ...item, uniqueId, quantity: item.quantity ?? 1 }];
       });
     },
     [setCart]
