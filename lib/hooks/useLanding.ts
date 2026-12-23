@@ -79,7 +79,7 @@ async function fetchLanding(): Promise<LandingData> {
 
     catDocs.forEach((snap) => {
       if (!snap.exists()) return;
-      const cd = snap.data() as Omit<CategoryDoc, "id">;
+      const cd = { id: snap.id, ...snap.data() } as CategoryDoc;
       if (cd.isavailable === false) return;
 
       const pm: Record<string, CategoryProduct> = {};
@@ -91,7 +91,7 @@ async function fetchLanding(): Promise<LandingData> {
           productsMap[p.id] = product;
         });
       }
-      categories.push({ id: snap.id, ...cd, products: pm });
+      categories.push({ ...cd, products: pm });
     });
 
     const topIds = cfg.bestPickles ?? [];
@@ -101,7 +101,7 @@ async function fetchLanding(): Promise<LandingData> {
 
     const activeCombo =
       combosSnap.docs
-        .map((d) => ({ id: d.id, ...(d.data() as Omit<ComboDoc, "id">) }))
+        .map((d) => ({ id: d.id, ...d.data() }) as ComboDoc)
         .find((c) => c.isActive === true) ?? null;
 
     const promo =

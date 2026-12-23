@@ -93,7 +93,12 @@ export function useCart() {
   );
 
   const addItem = useCallback(
-    (item: Omit<CartItem, "quantity" | "uniqueId"> & { quantity?: number }) => {
+    (
+      item: Omit<CartItem, "quantity" | "uniqueId"> & {
+        quantity?: number;
+        uniqueId?: string;
+      }
+    ) => {
       const uniqueId =
         item.uniqueId ?? `${item.productId}_${item.weight || "default"}`;
       setCart((prev) => {

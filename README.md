@@ -11,7 +11,7 @@ Next.js + TypeScript storefront for Happy NonVeg Pickles.
 - Tailwind CSS v4
 - Firebase Auth + Firestore
 
-## Quick start
+## Local development
 
 ```bash
 cp .env.local.example .env.local
@@ -24,10 +24,24 @@ Open http://localhost:3000
 ## Deploy on Vercel
 
 1. Import this GitHub repo on [vercel.com](https://vercel.com)
-2. Root directory: **.** (repo root)
-3. Framework: Next.js (auto-detected)
-4. Env vars: copy from `.env.local.example` (`NEXT_PUBLIC_FIREBASE_*`)
-5. Deploy
+2. **Root Directory:** leave blank / `.` (repo root)
+3. **Framework Preset:** Next.js
+4. **Build Command:** `npm run build` *(default — do not paste the local `cp` / `npm run dev` lines)*
+5. **Install Command:** `npm install`
+6. **Environment Variables** (Project → Settings → Environment Variables), from `.env.local.example`:
+
+| Name | Value |
+|------|--------|
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | *(from example file)* |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | `happynonvegpickles-f2636.firebaseapp.com` |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | `happynonvegpickles-f2636` |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | `happynonvegpickles-f2636.firebasestorage.app` |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | `802823212924` |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | `1:802823212924:web:d82c92737ffa950798def9` |
+
+7. Deploy
+
+`vercel.json` in this repo also sets `buildCommand` to `npm run build` so overrides that run `npm run dev` will not be needed.
 
 ## Project layout
 

@@ -54,8 +54,12 @@ async function fetchCatalog(): Promise<ShopCatalog> {
     }
 
     const rawCats = catsSnap.docs
-      .map((d) => ({ id: d.id, ...(d.data() as Omit<CategoryDoc, "id">) }))
-      .filter((c) => c.isavailable !== false && (c as { enabled?: boolean }).enabled !== false);
+      .map((d) => ({ id: d.id, ...d.data() }) as CategoryDoc)
+      .filter(
+        (c) =>
+          c.isavailable !== false &&
+          (c as CategoryDoc & { enabled?: boolean }).enabled !== false
+      );
 
     const orderedMap = new Map<string, CategoryDoc & { _order: number }>();
     orderedCatIds.forEach((id, i) => {
