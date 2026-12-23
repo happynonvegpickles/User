@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/lib/hooks/useCart";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { cn } from "@/lib/utils/cn";
+import { SearchBar } from "@/components/layout/SearchBar";
 
 export function Navbar() {
   const { cart, totalItems, totalPrice, updateQuantity, removeItem } = useCart();
@@ -98,17 +99,8 @@ export function Navbar() {
             </div>
           </nav>
 
-          {/* Search (placeholder) */}
-          <div className="flex-1 max-w-[400px] relative">
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-              <Icon name="search" size={18} variant="muted" />
-            </div>
-            <input
-              type="search"
-              placeholder="Search pickles..."
-              className="w-full py-3 pl-11 pr-4 border border-[var(--border-subtle)] rounded-[10px] bg-[var(--surface-light)] text-sm outline-none focus:bg-white focus:border-[var(--brand-primary)] focus:ring-[3px] focus:ring-[rgba(230,29,38,0.1)] transition-all"
-            />
-          </div>
+          {/* Live Search */}
+          <SearchBar className="flex-1 max-w-[400px]" />
 
           {/* Action icons */}
           <div className="flex items-center gap-5 ml-6">
