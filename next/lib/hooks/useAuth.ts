@@ -8,9 +8,12 @@ import {
   signOut as firebaseSignOut,
   GoogleAuthProvider,
   signInWithPopup,
+  sendPasswordResetEmail,
+  updateProfile,
   User,
 } from "firebase/auth";
-import { getClientAuth } from "@/lib/firebase/client";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { getClientAuth, getClientDb } from "@/lib/firebase/client";
 import type { UserProfile } from "@/lib/types/product";
 
 function toProfile(user: User | null): UserProfile | null {
@@ -21,6 +24,20 @@ function toProfile(user: User | null): UserProfile | null {
     displayName: user.displayName,
     photoURL: user.photoURL,
   };
+}
+
+async function ensureUserDoc(user: User, extra?: { name?: string }) {
+  const db = getClientDb();
+  await setDoc(
+    doc(db, "users", user.uid),
+    {
+      name: extra?.name || user.displayName || "",
+      email: user.email || "",
+      updatedAt: serverTimestamp(),
+      createdAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
 }
 
 export function useAuth() {
@@ -41,15 +58,25 @@ export function useAuth() {
     await signInWithEmailAndPassword(auth, email, password);
   };
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (name: string, email: string, password: string) => {
     const auth = getClientAuth();
-    await createUserWithEmailAndPassword(auth, email, password);
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    if (name) {
+      await updateProfile(cred.user, { displayName: name });
+    }
+    await ensureUserDoc(cred.user, { name });
   };
 
   const signInWithGoogle = async () => {
     const auth = getClientAuth();
     const provider = new GoogleAuthProvider();
-    await signInWithPopup(auth, provider);
+    const result = await signInWithPopup(auth, provider);
+    await ensureUserDoc(result.user);
+  };
+
+  const resetPassword = async (email: string) => {
+    const auth = getClientAuth();
+    await sendPasswordResetEmail(auth, email);
   };
 
   const signOut = async () => {
@@ -63,6 +90,7 @@ export function useAuth() {
     signIn,
     signUp,
     signInWithGoogle,
+    resetPassword,
     signOut,
     isAuthenticated: !!user,
   };

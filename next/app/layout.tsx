@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Cormorant_Garamond, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
+import { AppProviders } from "@/components/providers/AppProviders";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -41,8 +42,10 @@ export default function RootLayout({
       className={`${dmSans.variable} ${cormorant.variable} ${ibmPlex.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <Navbar />
-        <main className="flex-1">{children}</main>
+        <AppProviders>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+        </AppProviders>
       </body>
     </html>
   );

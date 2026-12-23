@@ -6,12 +6,14 @@ import Image from "next/image";
 import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/lib/hooks/useCart";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useAuthModal } from "@/components/auth/AuthModalContext";
 import { cn } from "@/lib/utils/cn";
 import { SearchBar } from "@/components/layout/SearchBar";
 
 export function Navbar() {
   const { cart, totalItems, totalPrice, updateQuantity, removeItem } = useCart();
   const { user, isAuthenticated, signOut, loading: authLoading } = useAuth();
+  const { openAuthModal } = useAuthModal();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -263,13 +265,17 @@ export function Navbar() {
                       <p className="text-sm text-[var(--text-light)] mb-2">
                         Sign in to track orders & wishlist
                       </p>
-                      <Link
-                        href="/login"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileOpen(false);
+                          openAuthModal("login");
+                        }}
                         className="flex items-center justify-center gap-2 w-full py-3 brand-gradient text-white rounded-[10px] font-semibold text-sm"
                       >
                         <Icon name="login" size={18} variant="white" active />
                         Login / Sign Up
-                      </Link>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -388,14 +394,17 @@ export function Navbar() {
                   Logout
                 </button>
               ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setMobileOpen(false)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    openAuthModal("login");
+                  }}
                   className="flex items-center gap-3 h-[54px] px-4 rounded-xl text-base font-medium hover:bg-[var(--surface-hover)]"
                 >
                   <Icon name="login" size={20} />
                   Login / Sign Up
-                </Link>
+                </button>
               )}
             </nav>
           </div>

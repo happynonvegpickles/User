@@ -2,7 +2,7 @@
 
 **Source Repo:** https://github.com/happynonvegpickles/User  
 **Target Stack:** Next.js (App Router) + TypeScript + React + Tailwind  
-**Last Updated:** 2026-12-24 00:05 IST
+**Last Updated:** 2026-12-24 00:20 IST
 
 ---
 
@@ -13,58 +13,52 @@
 | 0 | Preparation | **COMPLETED** | Scaffold under `/next` |
 | 1 | Shared Foundation | **COMPLETED** | Icon, hooks, Navbar, Search, Skeleton |
 | 2 | Home Page | **COMPLETED** | Hero, Top Selling, Combo, Categories, Promo |
-| 3 | Shop Page | **COMPLETED** | `/shop` + filters + sort + mobile drawer |
-| 4 | Product Detail | **COMPLETED** | `/product/[id]` variants, qty, wishlist, cart |
-| 5 | Auth & Account | **NEXT** | Auth modal + account page |
-| 6 | Polish & Optimization | Pending | |
-| 7 | Optional / Future | Pending | |
+| 3 | Shop Page | **COMPLETED** | `/shop` + filters + sort |
+| 4 | Product Detail | **COMPLETED** | `/product/[id]` variants, cart, wishlist |
+| 5 | Auth & Account | **COMPLETED** | Auth modal + `/account` |
+| 6 | Polish & Optimization | **NEXT** | next/image, a11y, Lighthouse, metadata |
+| 7 | Optional / Future | Pending | Checkout, orders, admin, PWA |
 
 **How to continue in a new chat:**  
 1. Read this `task.md`.  
 2. Code lives in `next/`.  
-3. Start Phase 5 (Auth & Account).  
+3. Start Phase 6 (Polish) or Phase 7 features.  
 4. Update this tracker after work and commit.
 
 ---
 
-## Phase 0–3 ✅ COMPLETED
-See prior commits. Home, Shop, shared foundation done.
-
-## Phase 4 ✅ COMPLETED – Product Detail
+## Phase 5 ✅ COMPLETED – Auth & Account
 
 ### Files created / updated
 ```
-next/lib/types/product.ts              # ProductDoc, CartItem.weight/uniqueId
-next/lib/hooks/useCart.ts              # match cart lines by weight/uniqueId
-next/lib/hooks/useProduct.ts           # products/{id} + category name
-next/components/product/ProductDetailClient.tsx
-next/app/product/[id]/page.tsx         # generateMetadata + client UI
+next/lib/hooks/useAuth.ts                 # signUp with name, Google, reset password, user doc
+next/components/auth/AuthModal.tsx        # login / signup / Google / forgot
+next/components/auth/AuthModalContext.tsx # openAuthModal() app-wide
+next/components/providers/AppProviders.tsx
+next/components/account/AccountPageClient.tsx
+next/app/account/page.tsx
+next/app/layout.tsx                       # wraps AppProviders
+next/components/layout/Navbar.tsx         # opens modal instead of /login
+next/components/product/ProductDetailClient.tsx  # wishlist → auth modal
 ```
 
 ### Checklist
-- [x] `/product/[id]` route
-- [x] Image gallery (thumbs + swipe controls)
-- [x] Variant / size selector with MRP discount
-- [x] Quantity selector
-- [x] Add to Cart + Buy Now (useCart with weight)
-- [x] Wishlist toggle (auth-gated)
-- [x] Description expand + shipping accordion
-- [x] Breadcrumbs, badges, feature strip
-- [x] generateMetadata (basic; richer OG later with server fetch)
+- [x] Auth modal (email login/signup, Google, forgot password)
+- [x] Account page (profile, cart/wishlist counts, sign out)
+- [x] Navbar Login opens modal
+- [x] Product wishlist prompts login via modal
+- [ ] Cart sync to Firestore (optional, deferred)
 
 ---
 
-## Phase 5 – Auth & Account (NEXT TO DO)
-- [ ] Auth modal (login / signup) matching original
-- [ ] Account page
-- [ ] Wire Firebase Auth into Navbar fully if gaps remain
-- [ ] Optional: cart sync to Firestore for logged-in users
-
-## Phase 6 – Polish
-- [ ] next/image, a11y, Lighthouse, richer product metadata
+## Phase 6 – Polish (NEXT)
+- [ ] next/image for product/hero images where possible
+- [ ] a11y pass (focus traps on modals, labels)
+- [ ] Lighthouse / performance
+- [ ] Richer product generateMetadata via server fetch
 
 ## Phase 7 – Future
-- [ ] Checkout, orders, admin, PWA
+- [ ] Checkout, orders, wishlist page, admin, PWA
 
 ---
 
@@ -72,6 +66,5 @@ next/app/product/[id]/page.tsx         # generateMetadata + client UI
 - Cart key: `hnvp_cart`
 - Brand: `#E61D26`
 - Firebase: `happynonvegpickles-f2636`
-- Product docs: `products/{id}`
-- Categories: `categories/{id}` with embedded `products` map
-- Landing: `landing_page/master`
+- Auth: Firebase Auth email + Google
+- User docs: `users/{uid}`

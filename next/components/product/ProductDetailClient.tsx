@@ -6,6 +6,7 @@ import { useProduct } from "@/lib/hooks/useProduct";
 import { useCart } from "@/lib/hooks/useCart";
 import { useWishlist } from "@/lib/hooks/useWishlist";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useAuthModal } from "@/components/auth/AuthModalContext";
 import { getBadge } from "@/lib/constants/badges";
 import { cn } from "@/lib/utils/cn";
 
@@ -18,6 +19,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
     useProduct(productId);
   const { addItem } = useCart();
   const { isAuthenticated } = useAuth();
+  const { openAuthModal } = useAuthModal();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const [activeIdx, setActiveIdx] = useState(0);
   const [variantIdx, setVariantIdx] = useState(0);
@@ -90,7 +92,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
   const handleWishlist = async () => {
     if (!product) return;
     if (!isAuthenticated) {
-      showToast("Sign in to use wishlist");
+      openAuthModal("login");
       return;
     }
     setWlBusy(true);
