@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Cormorant_Garamond, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
+import { Navbar } from "@/components/layout/Navbar";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -25,7 +26,8 @@ export const metadata: Metadata = {
     default: "Happy NonVeg Pickles | Authentic Taste",
     template: "%s | Happy NonVeg Pickles",
   },
-  description: "Authentic non-veg pickles delivered to your door. Spicy, tangy, and made with love.",
+  description:
+    "Authentic non-veg pickles delivered to your door. Spicy, tangy, and made with love.",
 };
 
 export default function RootLayout({
@@ -39,7 +41,7 @@ export default function RootLayout({
       className={`${dmSans.variable} ${cormorant.variable} ${ibmPlex.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
-        {/* Navbar will be added in Phase 1 */}
+        <Navbar />
         <main className="flex-1">{children}</main>
       </body>
     </html>
