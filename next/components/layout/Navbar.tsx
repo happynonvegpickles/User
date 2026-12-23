@@ -145,7 +145,7 @@ export function Navbar() {
                     ) : (
                       cart.map((item) => (
                         <div
-                          key={item.productId}
+                          key={item.uniqueId || item.productId}
                           className="flex items-center gap-4 p-4 border-b border-[var(--border-subtle)] relative hover:bg-[var(--surface-hover)]"
                         >
                           <Image
@@ -164,7 +164,7 @@ export function Navbar() {
                             <div className="flex items-center gap-2.5 mt-2.5">
                               <button
                                 onClick={() =>
-                                  updateQuantity(item.productId, item.quantity - 1)
+                                  updateQuantity(item.uniqueId || item.productId, item.quantity - 1)
                                 }
                                 className="w-7 h-7 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-light)] flex items-center justify-center text-sm hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
                               >
@@ -175,7 +175,7 @@ export function Navbar() {
                               </span>
                               <button
                                 onClick={() =>
-                                  updateQuantity(item.productId, item.quantity + 1)
+                                  updateQuantity(item.uniqueId || item.productId, item.quantity + 1)
                                 }
                                 className="w-7 h-7 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-light)] flex items-center justify-center text-sm hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
                               >
@@ -184,7 +184,7 @@ export function Navbar() {
                             </div>
                           </div>
                           <button
-                            onClick={() => removeItem(item.productId)}
+                            onClick={() => removeItem(item.uniqueId || item.productId)}
                             className="absolute top-4 right-4 w-6 h-6 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-light)] flex items-center justify-center hover:bg-red-50 hover:border-red-200"
                           >
                             <Icon name="close" size={12} />
@@ -201,10 +201,14 @@ export function Navbar() {
                           {formatPrice(totalPrice)}
                         </span>
                       </div>
-                      <button className="w-full py-3.5 brand-gradient text-white rounded-[10px] font-semibold text-[15px] flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(230,29,38,0.3)] transition-all">
+                      <Link
+                        href="/checkout"
+                        onClick={() => setCartOpen(false)}
+                        className="w-full py-3.5 brand-gradient text-white rounded-[10px] font-semibold text-[15px] flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(230,29,38,0.3)] transition-all"
+                      >
                         <Icon name="cart" size={18} variant="white" active />
-                        Buy Now
-                      </button>
+                        Checkout Now
+                      </Link>
                     </div>
                   )}
                 </div>

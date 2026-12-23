@@ -113,8 +113,9 @@ export function AccountPageClient() {
         <div className="bg-white rounded-2xl border border-[var(--border-subtle)] overflow-hidden shadow-light">
           {[
             { href: "/shop", label: "Continue Shopping", icon: "🛒" },
-            { href: "/orders", label: "Orders (coming soon)", icon: "📦" },
-            { href: "/wishlist", label: "Wishlist (coming soon)", icon: "♡" },
+            { href: "/checkout", label: "Checkout", icon: "🧾" },
+            { href: "/orders", label: "My Orders", icon: "📦" },
+            { href: "/wishlist", label: "Wishlist", icon: "♡" },
           ].map((item) => (
             <Link
               key={item.href}
