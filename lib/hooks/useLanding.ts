@@ -82,7 +82,7 @@ async function fetchLanding(): Promise<LandingData> {
     const md = mSnap.data() as LandingMaster;
     const cfg = md.config ?? {};
 
-    const rawSlides = (md.hero_slides?.slides ?? []) as Record<string, unknown>[];
+    const rawSlides = (md.hero_slides?.slides ?? []) as unknown as Record<string, unknown>[];
     const heroSlides = rawSlides
       .map((s) => normalizeSlide(s))
       .filter((s): s is HeroSlide => !!s);
