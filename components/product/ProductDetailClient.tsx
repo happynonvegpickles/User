@@ -259,7 +259,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
   const desc = product.description || "Authentic homemade style pickle.";
 
   return (
-    <div className="bg-white min-h-[60vh] pb-24 md:pb-12">
+    <div className="product-view bg-white min-h-[60vh] pb-12">
       <div className="max-w-[1200px] mx-auto px-4 py-6 md:py-8">
         {/* Product layout — gallery + details side by side like HTML */}
         <div className="flex flex-col md:flex-row gap-5 md:gap-8 lg:gap-12 items-start">

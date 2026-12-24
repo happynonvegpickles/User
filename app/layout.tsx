@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Cormorant_Garamond, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 import { AppProviders } from "@/components/providers/AppProviders";
 
 const dmSans = DM_Sans({
@@ -69,6 +70,7 @@ export default function RootLayout({
         <AppProviders>
           <Navbar />
           <main className="flex-1">{children}</main>
+          <Footer />
         </AppProviders>
       </body>
     </html>
