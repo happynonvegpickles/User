@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { getClientDb } from "@/lib/firebase/client";
 import { useProduct } from "@/lib/hooks/useProduct";
 import { useCart } from "@/lib/hooks/useCart";
@@ -18,7 +18,9 @@ import {
   clearRecentlyViewed,
   type RVItem,
 } from "@/lib/utils/recentlyViewed";
-import type { CategoryProduct, ComboDoc } from "@/lib/types/landing";
+import type { CategoryProduct } from "@/lib/types/landing";
+import { useLanding } from "@/lib/hooks/useLanding";
+import { ComboSection } from "@/components/home/ComboSection";
 
 interface ProductDetailClientProps {
   productId: string;
@@ -35,6 +37,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
   const { isAuthenticated } = useAuth();
   const { openAuthModal } = useAuthModal();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { data: landing } = useLanding();
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [variantIdx, setVariantIdx] = useState(0);
@@ -44,12 +47,10 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
   const [shippingOpen, setShippingOpen] = useState(false);
   const [wlBusy, setWlBusy] = useState(false);
   const [related, setRelated] = useState<CategoryProduct[]>([]);
-  const [combo, setCombo] = useState<ComboDoc | null>(null);
   const [rv, setRv] = useState<RVItem[]>([]);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [showDock, setShowDock] = useState(false);
   const [dockOpen, setDockOpen] = useState(false);
-  const [comboSelected, setComboSelected] = useState<Set<string>>(new Set());
 
   const actionsRef = useRef<HTMLDivElement>(null);
   const buyNowRef = useRef<HTMLButtonElement>(null);
@@ -86,7 +87,6 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
     setVariantIdx(0);
     setQty(1);
     setDescExpanded(false);
-    setComboSelected(new Set());
   }, [productId]);
 
   useEffect(() => {
@@ -95,7 +95,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Track RV + load related + combo
+  // Track RV + load related
   useEffect(() => {
     if (!product) return;
     const prices = (product.variants || [])
@@ -139,15 +139,6 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
             })
           );
         }
-        tasks.push(
-          getDocs(collection(db, "combos")).then((snap) => {
-            if (cancelled) return;
-            const active = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }) as ComboDoc)
-              .find((c) => c.isActive === true);
-            setCombo(active ?? null);
-          })
-        );
         await Promise.all(tasks);
       } catch (err) {
         console.error("[ProductDetail extras]", err);
@@ -227,19 +218,6 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
     }
   };
 
-  const toggleComboItem = (id: string) => {
-    setComboSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else if (next.size < 4) next.add(id);
-      else {
-        showToast("You can only select 4 pickles!");
-        return prev;
-      }
-      return next;
-    });
-  };
-
   if (loading) {
     return (
       <div className="max-w-[1200px] mx-auto px-4 py-10">
@@ -279,8 +257,6 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
   const inWl = isInWishlist(product.id);
   const title = product.longName || product.name;
   const desc = product.description || "Authentic homemade style pickle.";
-  const comboCount = comboSelected.size;
-  const comboMax = 4;
 
   return (
     <div className="bg-white min-h-[60vh] pb-24 md:pb-12">
@@ -678,141 +654,20 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
           </section>
         )}
 
-        {/* ========== COMBO SECTION ========== */}
-        {combo && combo.items && combo.items.length > 0 && (
-          <section className="mt-16 bg-[#faf7f4] rounded-3xl p-5 sm:p-8 border border-[#f0e8e0]">
-            <div className="text-center mb-6">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#111] mb-1">
-                {combo.name || "Build Your Combo"}
-              </h2>
-              <p className="text-sm text-[#666]">
-                Select 4 pickles to unlock special pricing
-              </p>
-            </div>
+      </div>
 
-            {/* Progress ring text */}
-            <div className="flex items-center justify-center gap-3 mb-5">
-              <div
-                className={cn(
-                  "w-12 h-12 rounded-full border-4 flex items-center justify-center font-bold text-lg",
-                  comboCount === comboMax
-                    ? "border-green-500 text-green-600"
-                    : "border-[#E61D26] text-[#E61D26]"
-                )}
-              >
-                {comboCount}
-              </div>
-              <div className="text-sm text-[#555]">
-                {comboCount === 0 && (
-                  <>
-                    Select <strong>4</strong> pickles to unlock
-                  </>
-                )}
-                {comboCount > 0 && comboCount < comboMax && (
-                  <>
-                    <span className="text-[#E61D26] font-semibold">
-                      {comboCount}
-                    </span>{" "}
-                    of <strong>4</strong> selected — pick{" "}
-                    <span className="text-[#E61D26] font-semibold">
-                      {comboMax - comboCount}
-                    </span>{" "}
-                    more
-                  </>
-                )}
-                {comboCount === comboMax && (
-                  <>
-                    ✅ <strong>Ready!</strong> All 4 pickles selected!
-                  </>
-                )}
-              </div>
-            </div>
+      {/* ========== COMBO SECTION (same card as home) ========== */}
+      {landing.activeCombo && (
+        <div className="mt-16">
+          <ComboSection
+            key={productId}
+            combo={landing.activeCombo}
+            productsMap={landing.productsMap}
+          />
+        </div>
+      )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
-              {combo.items.map((item) => {
-                const selected = comboSelected.has(item.id);
-                const locked =
-                  comboCount >= comboMax && !selected;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => toggleComboItem(item.id)}
-                    disabled={locked}
-                    className={cn(
-                      "relative bg-white rounded-2xl p-3 border-2 text-center transition-all",
-                      selected
-                        ? "border-[#E61D26] shadow-md"
-                        : "border-transparent hover:border-[#f5c2c2]",
-                      locked && "opacity-40 cursor-not-allowed"
-                    )}
-                  >
-                    <div className="relative w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-white shadow mb-2">
-                      <Image
-                        src={item.image || PLACEHOLDER}
-                        alt={item.name}
-                        fill
-                        sizes="80px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="text-xs font-semibold text-[#111] line-clamp-2">
-                      {item.name}
-                    </div>
-                    {selected && (
-                      <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#E61D26] text-white text-xs flex items-center justify-center">
-                        ✓
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {comboCount > 0 && (
-              <div className="flex flex-col sm:flex-row gap-2.5 mt-6 max-w-md mx-auto">
-                <button
-                  type="button"
-                  disabled={comboCount !== comboMax}
-                  onClick={() => {
-                    if (comboCount !== comboMax) return;
-                    const names = (combo.items || [])
-                      .filter((i) => comboSelected.has(i.id))
-                      .map((i) => i.name);
-                    // Add each selected as cart line for now
-                    (combo.items || []).forEach((item) => {
-                      if (!comboSelected.has(item.id)) return;
-                      addItem({
-                        productId: item.id,
-                        name: item.name,
-                        image: item.image || PLACEHOLDER,
-                        price: Number(combo.price ?? 0) / comboMax,
-                        weight: "combo",
-                        quantity: 1,
-                      });
-                    });
-                    showToast(`${names.join(", ")} combo added to cart!`);
-                  }}
-                  className="flex-1 py-3 rounded-xl bg-[#1a1a1a] text-white font-semibold text-sm disabled:opacity-40"
-                >
-                  🛒 Add Combo to Cart
-                </button>
-                <button
-                  type="button"
-                  disabled={comboCount !== comboMax}
-                  onClick={() => {
-                    if (comboCount !== comboMax) return;
-                    window.location.href = `/checkout?comboId=${combo.id}&items=${encodeURIComponent(Array.from(comboSelected).join(","))}`;
-                  }}
-                  className="flex-1 py-3 rounded-xl bg-[#E61D26] text-white font-semibold text-sm disabled:opacity-40"
-                >
-                  Buy Now
-                </button>
-              </div>
-            )}
-          </section>
-        )}
-
+      <div className="max-w-[1200px] mx-auto px-4">
         {/* ========== RECENTLY VIEWED ========== */}
         {rv.length > 0 && (
           <section className="mt-16">
