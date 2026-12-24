@@ -785,7 +785,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                       addItem({
                         productId: item.id,
                         name: item.name,
-                        image: item.image,
+                        image: item.image || PLACEHOLDER,
                         price: Number(combo.price ?? 0) / comboMax,
                         weight: "combo",
                         quantity: 1,
