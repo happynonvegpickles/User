@@ -343,12 +343,12 @@ export function Navbar() {
             alt="Happy NonVeg Pickles"
             width={120}
             height={50}
-            className="h-[50px] w-auto object-contain"
+            className="h-[44px] w-auto max-w-[calc(100vw-232px)] object-contain"
             priority
           />
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link
             href="/wishlist"
             className="relative w-10 h-10 rounded-[10px] bg-[var(--surface-light)] border border-[var(--border-subtle)] flex items-center justify-center"

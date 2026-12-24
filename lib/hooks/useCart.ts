@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import { CART_STORAGE_KEY, CART_DIRTY_KEY } from "@/lib/firebase/config";
+import { MAX_QUANTITY } from "@/lib/pricing";
 import type { CartItem } from "@/lib/types/product";
 
 function readCart(): CartItem[] {
@@ -92,7 +93,7 @@ export function useCart() {
             (i.uniqueId && i.uniqueId === uniqueId) ||
             (i.productId === item.productId &&
               (i.weight || "default") === (item.weight || "default"))
-              ? { ...i, quantity: i.quantity + (item.quantity ?? 1) }
+              ? { ...i, quantity: Math.min(MAX_QUANTITY, i.quantity + (item.quantity ?? 1)) }
               : i
           );
         }
@@ -125,7 +126,7 @@ export function useCart() {
         prev.map((i) =>
           i.productId === productIdOrUniqueId ||
           i.uniqueId === productIdOrUniqueId
-            ? { ...i, quantity }
+            ? { ...i, quantity: Math.min(MAX_QUANTITY, quantity) }
             : i
         )
       );

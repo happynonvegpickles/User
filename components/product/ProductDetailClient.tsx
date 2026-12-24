@@ -19,6 +19,7 @@ import {
   type RVItem,
 } from "@/lib/utils/recentlyViewed";
 import type { CategoryProduct } from "@/lib/types/landing";
+import { MAX_QUANTITY } from "@/lib/pricing";
 import { useLanding } from "@/lib/hooks/useLanding";
 import { ComboSection } from "@/components/home/ComboSection";
 
@@ -27,8 +28,6 @@ interface ProductDetailClientProps {
 }
 
 const PLACEHOLDER = "https://placehold.co/600x750?text=Pickle";
-const UPI_ICON =
-  "https://fastrr-boost-ui.pickrr.com/assets/images/boost_button/upi_options.svg";
 
 export function ProductDetailClient({ productId }: ProductDetailClientProps) {
   const { product, categoryName, loading, error, notFound } =
@@ -213,6 +212,9 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
         image: product.image,
       });
       showToast(wasIn ? "Removed from wishlist" : "Added to wishlist!");
+    } catch (err) {
+      console.error("[wishlist]", err);
+      showToast("Couldn’t update your wishlist. Please try again.");
     } finally {
       setWlBusy(false);
     }
@@ -456,7 +458,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                 <span className="w-11 text-center font-bold text-sm">{qty}</span>
                 <button
                   type="button"
-                  onClick={() => setQty((q) => Math.min(99, q + 1))}
+                  onClick={() => setQty((q) => Math.min(MAX_QUANTITY, q + 1))}
                   className="w-10 h-10 flex items-center justify-center text-base font-semibold hover:bg-[#f5f5f5]"
                 >
                   +
@@ -494,12 +496,6 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                 onClick={() => handleAddToCart(true)}
                 className="w-full py-4 px-5 rounded-[15px] bg-[#E61D26] text-white font-semibold text-[17px] shadow-[0_4px_14px_rgba(230,29,38,0.35)] hover:bg-[#c41820] hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={UPI_ICON}
-                  alt="UPI"
-                  className="h-[22px] w-auto max-w-[140px] object-contain"
-                />
                 Buy Now
               </button>
             </div>
@@ -822,7 +818,10 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
       </div>
 
       {toast && (
-        <div className="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-[9000] bg-[#2d0a0a] text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-xl pointer-events-none">
+        <div className={cn(
+            "fixed bottom-20 left-1/2 -translate-x-1/2 w-max max-w-[92vw] text-center z-[9000] bg-[#2d0a0a] text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-xl pointer-events-none",
+            showDock ? "md:bottom-32" : "md:bottom-8"
+          )}>
           {toast}
         </div>
       )}

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { doc, getDoc } from "firebase/firestore";
 import { getClientDb } from "@/lib/firebase/client";
+import { MAX_QUANTITY } from "@/lib/pricing";
 import { useCart } from "@/lib/hooks/useCart";
 import { useWishlist } from "@/lib/hooks/useWishlist";
 import { useAuth } from "@/lib/hooks/useAuth";
@@ -336,7 +337,7 @@ export function QuickAddModal({ productId, onClose }: QuickAddModalProps) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setQty((q) => Math.min(99, q + 1))}
+                  onClick={() => setQty((q) => Math.min(MAX_QUANTITY, q + 1))}
                   className="w-10 h-10 flex items-center justify-center text-lg font-semibold hover:bg-[#f5f5f5]"
                 >
                   +

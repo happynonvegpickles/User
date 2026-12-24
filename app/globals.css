@@ -101,3 +101,5 @@ body {
 @media(max-width:480px){ .site-footer{padding:30px 20px 20px;} .fp-content{grid-template-columns:1fr 1fr;gap:28px;} .fp-brand h3{font-size:32px;letter-spacing:3px;} }
 /* Keep the footer clear of the product page's mobile buy bar */
 @media(max-width:767px){ main:has(.product-view) + .site-footer{padding-bottom:90px;} }
+/* ...and of the desktop price bar */
+@media(min-width:768px){ main:has(.product-view) + .site-footer{padding-bottom:130px;} }
