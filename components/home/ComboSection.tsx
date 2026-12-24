@@ -2,19 +2,23 @@
 
 import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
-import type { ComboDoc } from "@/lib/types/landing";
+import type { ComboDoc, CategoryProduct } from "@/lib/types/landing";
+import { useCart } from "@/lib/hooks/useCart";
 import { cn } from "@/lib/utils/cn";
 
 interface ComboSectionProps {
   combo: ComboDoc;
+  productsMap?: Record<string, CategoryProduct>;
 }
 
 const MAX_SELECT = 4;
 
-export function ComboSection({ combo }: ComboSectionProps) {
+export function ComboSection({ combo, productsMap = {} }: ComboSectionProps) {
   const items = combo.items ?? [];
   const max = combo.maxItems ?? MAX_SELECT;
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [toast, setToast] = useState<string | null>(null);
+  const { addItem } = useCart();
 
   const toggle = useCallback(
     (id: string) => {
@@ -46,8 +50,25 @@ export function ComboSection({ combo }: ComboSectionProps) {
 
   const handleAddToCart = () => {
     if (!ready) return;
-    // Phase 2: toast only; full cart integration with combo in later phase
-    alert(`${selectedNames} combo ready! (Cart wiring in Phase 5)`);
+    const picked = items.filter((i) => selected.has(i.id));
+    picked.forEach((item) => {
+      const fromMap = productsMap[item.id];
+      const price =
+        Number(item.price) ||
+        Number(fromMap?.minPrice) ||
+        Number(fromMap?.variants?.[0]?.price) ||
+        0;
+      addItem({
+        productId: item.id,
+        name: item.name || fromMap?.name || "Combo pickle",
+        image: item.image || fromMap?.image || "https://placehold.co/200",
+        price,
+        weight: "combo",
+        quantity: 1,
+      });
+    });
+    setToast(`🛒 ${selectedNames} added to cart!`);
+    setTimeout(() => setToast(null), 2500);
   };
 
   if (!items.length) return null;
@@ -210,6 +231,12 @@ export function ComboSection({ combo }: ComboSectionProps) {
           </div>
         </div>
       </div>
+
+      {toast && (
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[9000] bg-[#2d0a0a] text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-xl pointer-events-none">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

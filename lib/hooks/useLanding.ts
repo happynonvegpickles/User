@@ -22,11 +22,9 @@ export interface LandingData {
   heroEnabled: boolean;
   topSelling: CategoryProduct[];
   categories: CategoryDoc[];
-  /** Ordered visible category ids from config */
   categoryOrder: string[];
   activeCombo: ComboDoc | null;
   promo: PromoPopupConfig | null;
-  /** product id → product (from category maps) */
   productsMap: Record<string, CategoryProduct>;
 }
 
@@ -43,6 +41,25 @@ const EMPTY: LandingData = {
 
 let cached: LandingData | null = null;
 let fetchPromise: Promise<LandingData> | null = null;
+
+function normalizeSlide(raw: Record<string, unknown>): HeroSlide | null {
+  if (raw.isActive === false) return null;
+  const desktopImg = (raw.desktopImg as string) || undefined;
+  const mobileImg = (raw.mobileImg as string) || undefined;
+  const image =
+    (raw.image as string) || desktopImg || mobileImg || "";
+  if (!image) return null;
+  return {
+    image,
+    desktopImg,
+    mobileImg,
+    isActive: raw.isActive !== false,
+    btnName: (raw.btnName as string) || undefined,
+    btnLink: (raw.btnLink as string) || undefined,
+    title: (raw.title as string) || undefined,
+    subtitle: (raw.subtitle as string) || undefined,
+  };
+}
 
 async function fetchLanding(): Promise<LandingData> {
   if (cached) return cached;
@@ -64,10 +81,16 @@ async function fetchLanding(): Promise<LandingData> {
 
     const md = mSnap.data() as LandingMaster;
     const cfg = md.config ?? {};
-    const heroEnabled = cfg.isHeroEnabled !== false && !!md.hero_slides?.slides?.length;
-    const heroSlides = md.hero_slides?.slides ?? [];
 
-    const visibleCats = (cfg.categories ?? []).filter((c) => c.isVisible !== false);
+    const rawSlides = (md.hero_slides?.slides ?? []) as Record<string, unknown>[];
+    const heroSlides = rawSlides
+      .map((s) => normalizeSlide(s))
+      .filter((s): s is HeroSlide => !!s);
+    const heroEnabled = cfg.isHeroEnabled !== false && heroSlides.length > 0;
+
+    const visibleCats = (cfg.categories ?? []).filter(
+      (c) => c.isVisible !== false
+    );
     const catIds = visibleCats.map((c) => c.id);
 
     const catDocs = await Promise.all(
@@ -165,8 +188,13 @@ export function useLanding() {
     };
   }, []);
 
-  return { data, loading, error, refresh: () => {
-    cached = null;
-    return fetchLanding().then(setData);
-  } };
+  return {
+    data,
+    loading,
+    error,
+    refresh: () => {
+      cached = null;
+      return fetchLanding().then(setData);
+    },
+  };
 }

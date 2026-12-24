@@ -9,6 +9,8 @@ import { useAuth } from "@/lib/hooks/useAuth";
 import { useAuthModal } from "@/components/auth/AuthModalContext";
 import { cn } from "@/lib/utils/cn";
 import { SearchBar } from "@/components/layout/SearchBar";
+import { collection, getDocs } from "firebase/firestore";
+import { getClientDb } from "@/lib/firebase/client";
 
 export function Navbar() {
   const { cart, totalItems, totalPrice, updateQuantity, removeItem } = useCart();
@@ -17,8 +19,32 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [navCategories, setNavCategories] = useState<{ id: string; name: string }[]>([]);
+  const [mobileCatsOpen, setMobileCatsOpen] = useState(false);
   const cartRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+
+  // Load categories for nav dropdown
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const db = getClientDb();
+        const snap = await getDocs(collection(db, "categories"));
+        if (cancelled) return;
+        const cats = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as { name?: string; enabled?: boolean; isavailable?: boolean }) }))
+          .filter((c) => c.enabled !== false && c.isavailable !== false && c.name)
+          .map((c) => ({ id: c.id, name: c.name as string }));
+        setNavCategories(cats);
+      } catch (err) {
+        console.error("[Navbar] categories", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Close popups on outside click
   useEffect(() => {
@@ -89,7 +115,6 @@ export function Navbar() {
                 Categories
                 <Icon name="chevron" size={14} className="ml-0.5" />
               </button>
-              {/* Dropdown placeholder – categories will be loaded dynamically later */}
               <div className="absolute top-full left-[-20px] bg-white border border-[var(--border-subtle)] rounded-xl py-3 min-w-[220px] shadow-[var(--shadow-premium)] opacity-0 invisible group-hover:opacity-100 group-hover:visible translate-y-2 group-hover:translate-y-0 transition-all z-[100]">
                 <Link
                   href="/shop"
@@ -97,6 +122,15 @@ export function Navbar() {
                 >
                   All Products
                 </Link>
+                {navCategories.map((c) => (
+                  <Link
+                    key={c.id}
+                    href={`/shop?category=${encodeURIComponent(c.id)}`}
+                    className="block px-6 py-3 text-sm font-medium text-black hover:bg-[var(--surface-hover)] hover:text-[var(--brand-primary)] hover:pl-7 transition-all"
+                  >
+                    {c.name}
+                  </Link>
+                ))}
               </div>
             </div>
           </nav>
@@ -376,6 +410,33 @@ export function Navbar() {
                   Shop
                 </span>
               </Link>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setMobileCatsOpen((v) => !v)}
+                  className="w-full flex items-center justify-between h-[54px] px-4 rounded-xl text-base font-medium hover:bg-[var(--surface-hover)]"
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon name="category" size={20} />
+                    Categories
+                  </span>
+                  <Icon name="chevron" size={16} className={mobileCatsOpen ? "rotate-90" : ""} />
+                </button>
+                {mobileCatsOpen && (
+                  <div className="ml-5 pl-4 border-l-2 border-[var(--border-subtle)] mb-2">
+                    {navCategories.map((c) => (
+                      <Link
+                        key={c.id}
+                        href={`/shop?category=${encodeURIComponent(c.id)}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center h-11 px-4 text-[15px] text-[var(--text-secondary)] hover:text-[var(--brand-primary)] rounded-lg"
+                      >
+                        {c.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
               <Link
                 href="/orders"
                 onClick={() => setMobileOpen(false)}

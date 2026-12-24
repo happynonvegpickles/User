@@ -1,10 +1,16 @@
 /** Types for landing_page/master and related category / combo data */
 
 export interface HeroSlide {
+  /** Normalized image URL used by HeroSlider (desktop preferred) */
   image: string;
+  /** Original desktop banner URL from Firestore */
+  desktopImg?: string;
+  /** Original mobile banner URL from Firestore */
+  mobileImg?: string;
+  /** Whether the slide is active (default true) */
+  isActive?: boolean;
   btnName?: string;
   btnLink?: string;
-  /** Optional title / subtitle if present in future data */
   title?: string;
   subtitle?: string;
 }
@@ -28,6 +34,7 @@ export interface LandingConfig {
 export interface PromoPopupConfig {
   isEnabled?: boolean;
   frequency?: "session" | "daily" | "always";
+  delay?: number;
   image?: string;
   title?: string;
   message?: string;
@@ -76,6 +83,8 @@ export interface ComboItem {
   id: string;
   name: string;
   image?: string;
+  price?: number;
+  [key: string]: unknown;
 }
 
 export interface ComboDoc {
@@ -84,5 +93,6 @@ export interface ComboDoc {
   isActive?: boolean;
   items?: ComboItem[];
   maxItems?: number;
+  price?: number;
   [key: string]: unknown;
 }

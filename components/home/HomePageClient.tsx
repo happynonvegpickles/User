@@ -11,9 +11,11 @@ import {
   HeroSkeleton,
   ProductGridSkeleton,
 } from "@/components/ui/Skeleton";
+import { useQuickAdd } from "@/components/product/QuickAddContext";
 
 export function HomePageClient() {
   const { data, loading, error } = useLanding();
+  const { openQuickAdd } = useQuickAdd();
 
   if (error) {
     return (
@@ -58,7 +60,11 @@ export function HomePageClient() {
           ) : data.topSelling.length > 0 ? (
             <div className="product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
               {data.topSelling.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  onAddToCart={openQuickAdd}
+                />
               ))}
             </div>
           ) : (
@@ -71,7 +77,10 @@ export function HomePageClient() {
 
       {/* Combo */}
       {!loading && data.activeCombo && (
-        <ComboSection combo={data.activeCombo} />
+        <ComboSection
+          combo={data.activeCombo}
+          productsMap={data.productsMap}
+        />
       )}
 
       {/* Category circles */}
@@ -84,6 +93,7 @@ export function HomePageClient() {
         <CategoryBlocks
           categoryOrder={data.categoryOrder}
           categories={data.categories}
+          onAddToCart={openQuickAdd}
         />
       )}
 

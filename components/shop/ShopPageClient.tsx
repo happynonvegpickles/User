@@ -13,6 +13,7 @@ import {
 } from "@/components/shop/ShopFilters";
 import { ProductGridSkeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils/cn";
+import { useQuickAdd } from "@/components/product/QuickAddContext";
 
 function sortProducts(
   prods: CategoryProduct[],
@@ -62,6 +63,7 @@ export function ShopPageClient() {
   const searchParams = useSearchParams();
   const urlCat = searchParams.get("category");
   const { data, loading, error } = useShopCatalog();
+  const { openQuickAdd } = useQuickAdd();
 
   const [sortMode, setSortMode] = useState<SortMode>("priority");
   const [filters, setFilters] = useState<FilterState>({
@@ -300,6 +302,7 @@ export function ShopPageClient() {
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                     {sec.products.map((p) => (
                       <ProductCard
+                      onAddToCart={openQuickAdd}
                         key={p.id}
                         product={p}
                         categoryName={sec.catName}
@@ -313,6 +316,7 @@ export function ShopPageClient() {
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
               {sections[0]?.products.map((p) => (
                 <ProductCard
+                      onAddToCart={openQuickAdd}
                   key={p.id}
                   product={p}
                   categoryName={sections[0].catName}

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { getBadge } from "@/lib/constants/badges";
 import type { CategoryProduct } from "@/lib/types/landing";
 import { cn } from "@/lib/utils/cn";
+import { useQuickAdd } from "@/components/product/QuickAddContext";
 
 const PLACEHOLDER = "https://placehold.co/400x500?text=Pickle";
 
@@ -35,6 +36,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const href = `/product/${product.id}`;
   const badges = product.badges ?? [];
+  const { openQuickAdd } = useQuickAdd();
 
   return (
     <div
@@ -100,7 +102,7 @@ export function ProductCard({
             e.preventDefault();
             e.stopPropagation();
             if (onAddToCart) onAddToCart(product.id);
-            else window.location.href = href;
+            else openQuickAdd(product.id);
           }}
         >
           <span aria-hidden>🛒</span>
