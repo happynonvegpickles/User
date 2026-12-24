@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+import { getClientDb } from "@/lib/firebase/client";
 import { useProduct } from "@/lib/hooks/useProduct";
 import { useCart } from "@/lib/hooks/useCart";
 import { useWishlist } from "@/lib/hooks/useWishlist";
@@ -10,10 +12,20 @@ import { useAuth } from "@/lib/hooks/useAuth";
 import { useAuthModal } from "@/components/auth/AuthModalContext";
 import { getBadge } from "@/lib/constants/badges";
 import { cn } from "@/lib/utils/cn";
+import {
+  addRecentlyViewed,
+  getRecentlyViewed,
+  clearRecentlyViewed,
+  type RVItem,
+} from "@/lib/utils/recentlyViewed";
+import type { CategoryProduct } from "@/lib/types/landing";
+import type { ComboDoc } from "@/lib/types/landing";
 
 interface ProductDetailClientProps {
   productId: string;
 }
+
+const PLACEHOLDER = "https://placehold.co/600x750?text=Pickle";
 
 export function ProductDetailClient({ productId }: ProductDetailClientProps) {
   const { product, categoryName, loading, error, notFound } =
@@ -29,6 +41,10 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
   const [descExpanded, setDescExpanded] = useState(false);
   const [shippingOpen, setShippingOpen] = useState(false);
   const [wlBusy, setWlBusy] = useState(false);
+  const [related, setRelated] = useState<CategoryProduct[]>([]);
+  const [combo, setCombo] = useState<ComboDoc | null>(null);
+  const [rv, setRv] = useState<RVItem[]>([]);
+  const [showSticky, setShowSticky] = useState(false);
 
   const images = useMemo(() => {
     if (!product) return [];
@@ -38,7 +54,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
         if (img?.trim()) list.push(img.trim());
       });
     }
-    return list.length ? list : ["https://placehold.co/600x750?text=Pickle"];
+    return list.length ? list : [PLACEHOLDER];
   }, [product]);
 
   const variants = product?.variants?.length
@@ -61,6 +77,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
     setActiveIdx(0);
     setVariantIdx(0);
     setQty(1);
+    setDescExpanded(false);
   }, [productId]);
 
   useEffect(() => {
@@ -69,26 +86,111 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const showToast = (msg: string) => setToast(msg);
-
-  const handleAddToCart = (redirect = false) => {
-    if (!product || !activeVariant) return;
-    addItem({
-      productId: product.id,
+  // Track recently viewed + load related + combo
+  useEffect(() => {
+    if (!product) return;
+    const minP =
+      product.minPrice ??
+      Math.min(
+        ...(product.variants || []).map((v) => Number(v.price ?? 0)).filter(Boolean),
+        0
+      );
+    const maxP =
+      product.maxPrice ??
+      Math.max(
+        ...(product.variants || []).map((v) => Number(v.price ?? 0)).filter(Boolean),
+        0
+      );
+    addRecentlyViewed({
+      id: product.id,
       name: product.name,
-      image: product.image || images[0],
-      price,
-      weight: activeVariant.weight || "default",
-      quantity: qty,
+      image: product.image,
+      minPrice: minP,
+      maxPrice: maxP,
     });
-    showToast(
-      `🛒 ${activeVariant.weight || "Item"} added to cart!`
-    );
-    if (redirect) {
-      // Checkout page not yet built
-      window.location.href = "/shop";
-    }
-  };
+    setRv(getRecentlyViewed().filter((x) => x.id !== product.id));
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const db = getClientDb();
+        const tasks: Promise<void>[] = [];
+
+        if (product.categoryId) {
+          tasks.push(
+            getDoc(doc(db, "categories", product.categoryId)).then((snap) => {
+              if (cancelled || !snap.exists()) return;
+              const prods = snap.data().products
+                ? (Object.values(snap.data().products) as CategoryProduct[])
+                : [];
+              const relatedList = prods
+                .filter(
+                  (p) => p.id !== product.id && p.isavailable !== false
+                )
+                .sort(
+                  (a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
+                )
+                .slice(0, 4);
+              setRelated(relatedList);
+            })
+          );
+        }
+
+        tasks.push(
+          getDocs(collection(db, "combos")).then((snap) => {
+            if (cancelled) return;
+            const active = snap.docs
+              .map((d) => ({ id: d.id, ...d.data() }) as ComboDoc)
+              .find((c) => c.isActive === true);
+            setCombo(active ?? null);
+          })
+        );
+
+        await Promise.all(tasks);
+      } catch (err) {
+        console.error("[ProductDetail extras]", err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [product]);
+
+  // Mobile sticky bar visibility
+  useEffect(() => {
+    const onScroll = () => {
+      if (window.innerWidth >= 768) {
+        setShowSticky(false);
+        return;
+      }
+      setShowSticky(window.scrollY > 420);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const showToast = useCallback((msg: string) => setToast(msg), []);
+
+  const handleAddToCart = useCallback(
+    (redirect = false) => {
+      if (!product || !activeVariant) return;
+      addItem({
+        productId: product.id,
+        name: product.name,
+        image: product.image || images[0],
+        price,
+        weight: activeVariant.weight || "default",
+        quantity: qty,
+      });
+      showToast(`🛒 ${activeVariant.weight || "Item"} added to cart!`);
+      if (redirect) {
+        window.location.href = "/checkout";
+      }
+    },
+    [product, activeVariant, addItem, images, price, qty, showToast]
+  );
 
   const handleWishlist = async () => {
     if (!product) return;
@@ -98,13 +200,12 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
     }
     setWlBusy(true);
     try {
+      const wasIn = isInWishlist(product.id);
       await toggleWishlist(product.id, {
         name: product.name,
         image: product.image,
       });
-      showToast(
-        isInWishlist(product.id) ? "Removed from wishlist" : "Added to wishlist"
-      );
+      showToast(wasIn ? "Removed from wishlist" : "Added to wishlist");
     } finally {
       setWlBusy(false);
     }
@@ -149,11 +250,10 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
 
   const inWl = isInWishlist(product.id);
   const title = product.longName || product.name;
-  const desc =
-    product.description || "Authentic homemade style pickle.";
+  const desc = product.description || "Authentic homemade style pickle.";
 
   return (
-    <div className="bg-[#fafafa] min-h-[60vh] pb-24 md:pb-12">
+    <div className="bg-[#fafafa] min-h-[60vh] pb-28 md:pb-12">
       <div className="max-w-[1200px] mx-auto px-4 py-6 md:py-10">
         {/* Breadcrumb */}
         <nav className="text-sm text-[var(--text-light)] mb-5 flex flex-wrap items-center gap-1.5">
@@ -192,7 +292,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                     type="button"
                     onClick={() => setActiveIdx(i)}
                     className={cn(
-                      "w-16 h-16 rounded-xl overflow-hidden border-2 transition-colors",
+                      "w-16 h-16 rounded-xl overflow-hidden border-2 transition-colors relative",
                       i === activeIdx
                         ? "border-[var(--brand-primary)]"
                         : "border-transparent opacity-70 hover:opacity-100"
@@ -211,20 +311,38 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
             )}
             <div className="flex-1 relative aspect-[4/5] rounded-2xl overflow-hidden bg-white border border-[var(--border-subtle)]">
               <Image
-                src={images[activeIdx] || "https://placehold.co/400x500?text=Pickle"}
+                src={images[activeIdx] || PLACEHOLDER}
                 alt={title}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
                 priority
               />
+              {product.badges && product.badges.length > 0 && (
+                <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
+                  {product.badges.slice(0, 3).map((key) => {
+                    const b = getBadge(key);
+                    if (!b) return null;
+                    return (
+                      <span
+                        key={key}
+                        className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/95 shadow border border-black/5"
+                      >
+                        {b.icon} {b.label}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
               {images.length > 1 && (
                 <>
                   <button
                     type="button"
                     aria-label="Previous image"
                     onClick={() =>
-                      setActiveIdx((i) => (i - 1 + images.length) % images.length)
+                      setActiveIdx(
+                        (i) => (i - 1 + images.length) % images.length
+                      )
                     }
                     className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-lg"
                   >
@@ -268,6 +386,11 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
             <h1 className="text-2xl sm:text-[28px] font-bold text-[#111] leading-snug tracking-tight mb-3">
               {title}
             </h1>
+
+            <div className="flex items-center gap-2 text-sm text-amber-500 mb-3">
+              <span>★★★★★</span>
+              <span className="text-[var(--text-light)]">Authentic Taste</span>
+            </div>
 
             {product.badges && product.badges.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-4">
@@ -353,34 +476,22 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
               </div>
             )}
 
-            {/* Quantity */}
-            <div className="mb-5">
-              <div className="text-sm font-semibold text-[#111] mb-2">
-                Quantity
-              </div>
-              <div className="inline-flex items-center border border-[#eee] rounded-xl overflow-hidden bg-white">
+            {/* Qty */}
+            <div className="flex items-center gap-3 mb-5">
+              <span className="text-sm font-semibold text-[#111]">Quantity</span>
+              <div className="flex items-center border border-[#e0e0e0] rounded-full overflow-hidden">
                 <button
                   type="button"
-                  className="w-11 h-11 flex items-center justify-center text-xl font-semibold hover:bg-[#f5f5f5]"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
+                  className="w-10 h-10 flex items-center justify-center text-lg font-semibold hover:bg-[#f5f5f5]"
                 >
                   −
                 </button>
-                <input
-                  type="number"
-                  min={1}
-                  value={qty}
-                  onChange={(e) =>
-                    setQty(Math.max(1, parseInt(e.target.value, 10) || 1))
-                  }
-                  className="w-12 text-center font-semibold text-lg border-0 outline-none bg-white"
-                />
+                <span className="w-11 text-center font-bold">{qty}</span>
                 <button
                   type="button"
-                  className="w-11 h-11 flex items-center justify-center text-xl font-semibold hover:bg-[#f5f5f5]"
-                  onClick={() => setQty((q) => q + 1)}
-                  aria-label="Increase quantity"
+                  onClick={() => setQty((q) => Math.min(99, q + 1))}
+                  className="w-10 h-10 flex items-center justify-center text-lg font-semibold hover:bg-[#f5f5f5]"
                 >
                   +
                 </button>
@@ -388,11 +499,11 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
             </div>
 
             {/* Actions */}
-            <div className="flex flex-col sm:flex-row gap-2.5 mb-6">
+            <div className="flex flex-col sm:flex-row gap-2.5 mb-5">
               <button
                 type="button"
                 onClick={() => handleAddToCart(false)}
-                className="flex-1 py-3.5 px-4 rounded-xl bg-[#1a1a1a] text-white font-semibold text-sm hover:bg-[#333] transition-colors flex items-center justify-center gap-2"
+                className="flex-1 py-3.5 px-4 rounded-xl bg-[#1a1a1a] text-white font-semibold text-sm hover:bg-[#333] transition-colors"
               >
                 🛒 Add to Cart
               </button>
@@ -471,31 +582,194 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
               <div className="text-sm font-semibold text-[#111] mb-2">
                 Description
               </div>
-              <div
+              <p
                 className={cn(
                   "text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-line",
-                  !descExpanded && "line-clamp-4"
+                  !descExpanded && "line-clamp-3"
                 )}
               >
                 {desc}
-              </div>
-              {desc.length > 180 && (
-                <button
-                  type="button"
-                  onClick={() => setDescExpanded((e) => !e)}
-                  className="mt-2 text-sm font-semibold text-[var(--brand-primary)]"
-                >
-                  {descExpanded ? "View less" : "View more"}
-                </button>
-              )}
+              </p>
+              <button
+                type="button"
+                onClick={() => setDescExpanded((v) => !v)}
+                className="text-sm font-semibold text-[var(--brand-primary)] underline underline-offset-2 mt-1"
+              >
+                {descExpanded ? "View less" : "View more"}
+              </button>
             </div>
           </div>
         </div>
+
+        {/* You may also like */}
+        {related.length > 0 && (
+          <section className="mt-14">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xl font-bold text-[#111]">
+                You May Also Like
+              </h2>
+              {product.categoryId && (
+                <Link
+                  href={`/shop?category=${encodeURIComponent(product.categoryId)}`}
+                  className="text-sm font-semibold text-[var(--brand-primary)] hover:underline"
+                >
+                  View all →
+                </Link>
+              )}
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
+              {related.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/product/${p.id}`}
+                  className="bg-white rounded-2xl border border-[var(--border-subtle)] overflow-hidden shadow-light hover:shadow-premium transition-all"
+                >
+                  <div className="relative aspect-[4/5] bg-[var(--surface-light)]">
+                    <Image
+                      src={p.image || PLACEHOLDER}
+                      alt={p.name}
+                      fill
+                      sizes="25vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="p-3">
+                    <div className="text-xs text-amber-500 mb-1">
+                      ★ {categoryName || "Pickle"}
+                    </div>
+                    <h3 className="text-sm font-semibold line-clamp-2 mb-1">
+                      {p.name}
+                    </h3>
+                    <div className="text-base font-bold text-[var(--brand-primary)]">
+                      {p.minPrice === p.maxPrice
+                        ? `₹${p.minPrice}`
+                        : `₹${p.minPrice} – ₹${p.maxPrice}`}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Combo teaser */}
+        {combo && combo.items && combo.items.length > 0 && (
+          <section className="mt-14 bg-white rounded-2xl border border-[var(--border-subtle)] p-5 sm:p-7">
+            <h2 className="text-xl font-bold text-[#111] mb-2">
+              {combo.name || "Build Your Combo"}
+            </h2>
+            <p className="text-sm text-[var(--text-light)] mb-4">
+              Mix &amp; match pickles — explore the full combo on the home page.
+            </p>
+            <div className="flex gap-3 overflow-x-auto pb-2">
+              {combo.items.slice(0, 6).map((item) => (
+                <div
+                  key={item.id}
+                  className="shrink-0 w-24 text-center"
+                >
+                  <div className="relative w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-white shadow">
+                    <Image
+                      src={item.image || PLACEHOLDER}
+                      alt={item.name}
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="text-xs font-medium mt-1.5 line-clamp-2">
+                    {item.name}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Link
+              href="/"
+              className="inline-flex mt-4 px-5 py-2.5 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold"
+            >
+              Build Combo on Home →
+            </Link>
+          </section>
+        )}
+
+        {/* Recently viewed */}
+        {rv.length > 0 && (
+          <section className="mt-14">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xl font-bold text-[#111]">Recently Viewed</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  clearRecentlyViewed();
+                  setRv([]);
+                }}
+                className="text-sm text-[var(--text-light)] hover:text-[var(--brand-primary)]"
+              >
+                Clear
+              </button>
+            </div>
+            <div className="flex gap-3 overflow-x-auto pb-2">
+              {rv.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/product/${item.id}`}
+                  className="shrink-0 w-[140px] bg-white rounded-xl border border-[var(--border-subtle)] overflow-hidden"
+                >
+                  <div className="relative aspect-[4/5]">
+                    <Image
+                      src={item.image || PLACEHOLDER}
+                      alt={item.name}
+                      fill
+                      sizes="140px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="p-2">
+                    <div className="text-xs font-semibold line-clamp-2 mb-1">
+                      {item.name}
+                    </div>
+                    <div className="text-sm font-bold text-[var(--brand-primary)]">
+                      {item.minPrice != null
+                        ? `₹${item.minPrice}`
+                        : "—"}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
-      {/* Toast */}
+      {/* Mobile sticky buy bar */}
+      {showSticky && (
+        <div className="fixed bottom-0 left-0 right-0 z-[50] md:hidden bg-white border-t border-[var(--border-subtle)] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-4 py-3 flex items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <div className="text-lg font-bold text-[var(--brand-primary)]">
+              ₹{price.toLocaleString("en-IN")}
+            </div>
+            <div className="text-xs text-[var(--text-light)] truncate">
+              {activeVariant?.weight || product.name}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleAddToCart(false)}
+            className="px-4 py-2.5 rounded-xl bg-[#1a1a1a] text-white text-sm font-semibold"
+          >
+            Cart
+          </button>
+          <button
+            type="button"
+            onClick={() => handleAddToCart(true)}
+            className="px-4 py-2.5 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold"
+          >
+            Buy Now
+          </button>
+        </div>
+      )}
+
       {toast && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[9999] bg-[#2d0a0a] text-white px-6 py-3.5 rounded-2xl text-sm font-semibold shadow-lg border border-[rgba(245,200,66,0.15)] flex items-center gap-2">
+        <div className="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-[9000] bg-[#2d0a0a] text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-xl pointer-events-none">
           {toast}
         </div>
       )}
