@@ -263,6 +263,14 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
   return (
     <div className="product-view bg-white min-h-[60vh] pb-12">
       <div className="max-w-[1200px] mx-auto px-4 py-6 md:py-8">
+        <nav aria-label="Breadcrumb" className="mb-4 flex gap-2 text-[13px] text-[#8a756f]">
+          <Link href="/" className="hover:text-[#E61D26]">Home</Link>
+          <span>/</span>
+          <Link href="/shop" className="hover:text-[#E61D26]">Shop</Link>
+          <span>/</span>
+          <span className="truncate text-[#350000]">{title}</span>
+        </nav>
+
         {/* Product layout — gallery + details side by side like HTML */}
         <div className="flex flex-col md:flex-row gap-5 md:gap-8 lg:gap-12 items-start">
           {/* ========== GALLERY ========== */}
@@ -277,7 +285,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                       (i) => (i - 1 + images.length) % images.length
                     )
                   }
-                  className="w-8 h-8 rounded-lg border border-[#e5e5e5] flex items-center justify-center text-xs hover:bg-[#f5f5f5]"
+                  className="w-9 h-9 rounded-full border border-[#eadfd6] text-[#350000] flex items-center justify-center text-[10px] hover:bg-[#fbf7f2]"
                 >
                   ▲
                 </button>
@@ -309,7 +317,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                   onClick={() =>
                     setActiveIdx((i) => (i + 1) % images.length)
                   }
-                  className="w-8 h-8 rounded-lg border border-[#e5e5e5] flex items-center justify-center text-xs hover:bg-[#f5f5f5]"
+                  className="w-9 h-9 rounded-full border border-[#eadfd6] text-[#350000] flex items-center justify-center text-[10px] hover:bg-[#fbf7f2]"
                 >
                   ▼
                 </button>
@@ -317,7 +325,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
             )}
 
             {/* Main image */}
-            <div className="flex-1 relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#f8f2ec] border border-[#eee]">
+            <div className="flex-1 relative aspect-[4/5] rounded-3xl overflow-hidden bg-[#fbf7f2] border border-[#eadfd6]">
               <Image
                 src={images[activeIdx] || PLACEHOLDER}
                 alt={title}
@@ -350,8 +358,8 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                       type="button"
                       onClick={() => setActiveIdx(i)}
                       className={cn(
-                        "w-2 h-2 rounded-full transition-colors",
-                        i === activeIdx ? "bg-white" : "bg-white/50"
+                        "h-2 rounded-full transition-all shadow",
+                        i === activeIdx ? "w-6 bg-white" : "w-2 bg-white/60"
                       )}
                     />
                   ))}
@@ -362,38 +370,35 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
 
           {/* ========== DETAILS ========== */}
           <div className="w-full md:flex-1 md:min-w-0 flex flex-col gap-3">
-            <h1 className="text-[26px] sm:text-[28px] font-bold tracking-[-0.3px] text-[#111] leading-[1.3]">
+            <h1 className="font-[family-name:var(--font-cormorant)] font-bold text-[#350000] text-4xl sm:text-[44px] leading-[1.1]">
               {title}
             </h1>
 
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-[#E61D26] text-base tracking-wide">
-                ★★★★☆
+            {categoryName && (
+              <span className="self-start rounded-full bg-[#fbf7f2] border border-[#eadfd6] px-3 py-1 text-xs font-semibold text-[#350000]">
+                {categoryName} pickle
               </span>
-              <span className="text-[#4a4a4a] border-b border-[#ddd] pb-px">
-                Authentic Taste
-              </span>
-            </div>
+            )}
 
             {/* Price row — black current price like HTML */}
-            <div className="flex items-baseline gap-2.5 flex-wrap mt-1">
-              <span className="text-[32px] font-bold text-[#111]">
+            <div className="flex items-center gap-3 flex-wrap mt-2 pt-4 border-t border-[#eadfd6]">
+              <span className="text-4xl font-bold text-[#1f1412] tabular-nums">
                 ₹{price.toLocaleString("en-IN")}
-                <span className="text-lg">.00</span>
+                
               </span>
               {hasDisc && (
                 <>
                   <span className="text-xl text-[#9a9a9a] line-through">
-                    ₹{mrp.toLocaleString("en-IN")}.00
+                    ₹{mrp.toLocaleString("en-IN")}
                   </span>
-                  <span className="bg-[#ffe6e6] text-[#E61D26] font-semibold text-[15px] px-3.5 py-0.5 rounded-full border border-[#f5c2c2]">
+                  <span className="bg-[#f5c842] text-[#350000] font-bold text-sm px-3 py-1 rounded-full">
                     Save {discPct}%
                   </span>
                 </>
               )}
             </div>
             <p className="text-xs text-[#888] -mt-1">
-              MRP Inclusive of All Taxes.
+              Inclusive of all taxes
             </p>
 
             {/* Variants */}
@@ -402,7 +407,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                 <div className="text-sm font-semibold text-[#111] mb-2">
                   Select Size
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-3 gap-2.5">
                   {variants.map((v, i) => {
                     const vp = Number(v.price ?? 0);
                     const vm = Number(v.mrp ?? 0);
@@ -414,10 +419,10 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                         type="button"
                         onClick={() => setVariantIdx(i)}
                         className={cn(
-                          "min-w-[70px] max-w-[160px] flex-1 px-3 py-2 rounded-[10px] text-left transition-all",
+                          "px-3 py-3 rounded-2xl border-2 text-left transition-colors",
                           i === variantIdx
-                            ? "border-2 border-[#E61D26] bg-[#fffbfb]"
-                            : "border border-[#e6e6e6] bg-white hover:border-[#E61D26]"
+                            ? "border-[#E61D26] bg-[#fff5f4]"
+                            : "border-[#eadfd6] bg-white hover:border-[#c9a995]"
                         )}
                       >
                         <div className="font-semibold text-sm text-[#111]">
@@ -447,11 +452,11 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
             {/* Qty */}
             <div className="flex items-center gap-3 mt-1">
               <span className="text-sm font-semibold text-[#111]">Quantity</span>
-              <div className="flex items-center border border-[#e0e0e0] rounded-full overflow-hidden">
+              <div className="flex items-center border border-[#eadfd6] bg-[#fbf7f2] rounded-full overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="w-10 h-10 flex items-center justify-center text-base font-semibold hover:bg-[#f5f5f5]"
+                  className="w-10 h-10 flex items-center justify-center text-base font-semibold hover:bg-[#f1e7dd]"
                 >
                   −
                 </button>
@@ -459,7 +464,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                 <button
                   type="button"
                   onClick={() => setQty((q) => Math.min(MAX_QUANTITY, q + 1))}
-                  className="w-10 h-10 flex items-center justify-center text-base font-semibold hover:bg-[#f5f5f5]"
+                  className="w-10 h-10 flex items-center justify-center text-base font-semibold hover:bg-[#f1e7dd]"
                 >
                   +
                 </button>
@@ -472,7 +477,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                 <button
                   type="button"
                   onClick={() => handleAddToCart(false)}
-                  className="flex-1 py-3.5 px-4 rounded-[12px] bg-[#1a1a1a] text-white font-semibold text-[15px] hover:bg-[#333] hover:-translate-y-px transition-all flex items-center justify-center gap-2"
+                  className="flex-1 h-14 px-4 rounded-2xl bg-[#350000] text-white font-semibold text-[15px] hover:bg-[#4d0a0a] transition-colors flex items-center justify-center gap-2"
                 >
                   <span>🛒</span> Add to Cart
                 </button>
@@ -481,10 +486,10 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                   onClick={handleWishlist}
                   disabled={wlBusy}
                   className={cn(
-                    "px-4 py-3.5 rounded-[12px] border font-semibold text-[15px] transition-all flex items-center justify-center gap-2 min-w-[130px]",
+                    "h-14 px-4 rounded-2xl border-2 font-semibold text-[15px] transition-colors flex items-center justify-center gap-2 min-w-[130px]",
                     inWl
                       ? "bg-[#fff0f0] border-[#E61D26] text-[#E61D26]"
-                      : "bg-[#f5f5f5] border-[#ddd] text-[#1a1a1a] hover:bg-[#fff0f0] hover:border-[#E61D26] hover:text-[#E61D26]"
+                      : "bg-white border-[#eadfd6] text-[#350000] hover:border-[#E61D26] hover:text-[#E61D26]"
                   )}
                 >
                   {inWl ? "♥ Wishlisted" : "♡ Wishlist"}
@@ -494,7 +499,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                 ref={buyNowRef}
                 type="button"
                 onClick={() => handleAddToCart(true)}
-                className="w-full py-4 px-5 rounded-[15px] bg-[#E61D26] text-white font-semibold text-[17px] shadow-[0_4px_14px_rgba(230,29,38,0.35)] hover:bg-[#c41820] hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+                className="w-full h-14 px-5 rounded-2xl bg-[#E61D26] text-white font-bold text-[17px] hover:bg-[#c41820] transition-colors flex items-center justify-center gap-2"
               >
                 Buy Now
               </button>
@@ -502,8 +507,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
 
             {/* Features row */}
             <div className="mt-3">
-              <hr className="border-[#eee] mb-3" />
-              <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[#555]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[13px] text-[#350000]">
                 {[
                   ["💎", "Premium Quality"],
                   ["✓", "No Preservatives"],
@@ -511,7 +515,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                   ["🥣", "Traditional Recipe"],
                   ["🛡", "Secure Packaging"],
                 ].map(([icon, label]) => (
-                  <div key={label} className="flex items-center gap-1.5">
+                  <div key={label} className="flex items-center gap-2 rounded-xl bg-[#fbf7f2] px-3 py-2.5">
                     <span>{icon}</span>
                     <span>{label}</span>
                   </div>
@@ -525,7 +529,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
               <button
                 type="button"
                 onClick={() => setShippingOpen((o) => !o)}
-                className="w-full flex items-center justify-between py-2.5 text-sm font-semibold text-[#111]"
+                className="w-full flex items-center justify-between py-4 text-sm font-semibold text-[#350000] border-t border-[#eadfd6]"
               >
                 <span>Shipping &amp; Returns</span>
                 <span
@@ -538,7 +542,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                 </span>
               </button>
               {shippingOpen && (
-                <div className="text-sm text-[#555] space-y-2 pb-2">
+                <div className="text-sm text-[#5c4a46] space-y-2 pb-4">
                   <p>
                     <strong>Shipping:</strong> Free standard shipping on all
                     orders over ₹999. Orders processed within 24–48 hours.
@@ -549,17 +553,17 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                   </p>
                 </div>
               )}
-              <hr className="border-[#eee]" />
+              <hr className="border-[#eadfd6]" />
             </div>
 
             {/* Description */}
             <div className="mt-1">
-              <div className="text-sm font-semibold text-[#111] mb-1.5">
+              <div className="text-sm font-semibold text-[#350000] mb-1.5">
                 Description
               </div>
               <p
                 className={cn(
-                  "text-sm text-[#555] leading-relaxed whitespace-pre-line",
+                  "text-[15px] text-[#5c4a46] leading-relaxed max-w-[65ch] whitespace-pre-line",
                   !descExpanded && "line-clamp-3"
                 )}
               >
@@ -579,21 +583,17 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
         {/* ========== YOU MAY ALSO LIKE ========== */}
         {related.length > 0 && (
           <section className="mt-16">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="flex-1 h-px bg-[#eee]" />
-              <h2 className="text-xl sm:text-2xl font-bold text-[#111] whitespace-nowrap">
-                You May Also Like
-              </h2>
-              <div className="flex-1 h-px bg-[#eee]" />
-            </div>
+            <h2 className="font-[family-name:var(--font-cormorant)] font-bold text-[#350000] text-3xl mb-6">
+              You may also like
+            </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
               {related.map((p) => (
                 <Link
                   key={p.id}
                   href={`/product/${p.id}`}
-                  className="bg-white rounded-[20px] shadow-[0_4px_14px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col hover:-translate-y-1 transition-transform"
+                  className="bg-white rounded-2xl border border-[#eadfd6] overflow-hidden flex flex-col hover:border-[#E61D26] transition-colors"
                 >
-                  <div className="relative aspect-[4/5] bg-[#f8f2ec]">
+                  <div className="relative aspect-[4/5] bg-[#fbf7f2]">
                     {p.badges && p.badges.length > 0 && (
                       <div className="absolute top-2 left-2 z-10 flex flex-col gap-1">
                         {p.badges.slice(0, 2).map((key) => {
@@ -619,9 +619,6 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                     />
                   </div>
                   <div className="p-3 flex flex-col flex-1">
-                    <div className="text-xs text-[#E61D26] mb-1">
-                      ★ {categoryName || "Pickle"}
-                    </div>
                     <h3 className="text-sm font-semibold text-[#111] line-clamp-2 mb-1">
                       {p.name}
                     </h3>
@@ -630,8 +627,8 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                         ? `₹${p.minPrice}`
                         : `₹${p.minPrice} – ₹${p.maxPrice}`}
                     </div>
-                    <span className="mt-2 inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-[#1a1a1a] text-white text-xs font-semibold">
-                      🛒 View Product
+                    <span className="mt-2 inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl border border-[#350000] text-[#350000] text-xs font-semibold">
+                      View product
                     </span>
                   </div>
                 </Link>
@@ -668,7 +665,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
         {rv.length > 0 && (
           <section className="mt-16">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-xl font-bold text-[#111]">Recently Viewed</h2>
+              <h2 className="font-[family-name:var(--font-cormorant)] font-bold text-[#350000] text-3xl">Recently viewed</h2>
               <button
                 type="button"
                 onClick={() => {
@@ -685,7 +682,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
                 <Link
                   key={item.id}
                   href={`/product/${item.id}`}
-                  className="shrink-0 w-[140px] bg-white rounded-xl border border-[#eee] overflow-hidden hover:shadow-md transition-shadow"
+                  className="shrink-0 w-[150px] bg-white rounded-2xl border border-[#eadfd6] overflow-hidden hover:border-[#E61D26] transition-colors"
                 >
                   <div className="relative aspect-[4/5]">
                     {idx === 0 && (
@@ -718,21 +715,21 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
 
       {/* ========== MOBILE STICKY BUY BAR ========== */}
       {showStickyBar && (
-        <div className="fixed bottom-0 left-0 right-0 z-[200] md:hidden bg-white border-t border-[#eee] shadow-[0_-4px_20px_rgba(0,0,0,0.1)] px-4 py-2.5 flex items-center gap-2.5">
+        <div className="fixed bottom-0 left-0 right-0 z-[200] md:hidden bg-white border-t border-[#eadfd6] shadow-[0_-4px_20px_rgba(0,0,0,0.1)] px-4 py-2.5 flex items-center gap-2.5">
           <div className="text-lg font-bold text-[#111] shrink-0">
             ₹{price.toLocaleString("en-IN")}
           </div>
           <button
             type="button"
             onClick={() => handleAddToCart(false)}
-            className="flex-1 py-2.5 rounded-xl bg-[#1a1a1a] text-white text-sm font-semibold"
+            className="flex-1 h-11 rounded-xl bg-[#350000] text-white text-sm font-semibold"
           >
             Cart
           </button>
           <button
             type="button"
             onClick={() => handleAddToCart(true)}
-            className="flex-1 py-2.5 rounded-xl bg-[#E61D26] text-white text-sm font-semibold"
+            className="flex-1 h-11 rounded-xl bg-[#E61D26] text-white text-sm font-semibold"
           >
             Buy Now
           </button>
@@ -748,7 +745,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
             : "opacity-0 translate-x-[-50%] translate-y-[140px] pointer-events-none"
         )}
       >
-        <div className="bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.15)] border border-[#eee] px-5 py-3.5 flex items-center gap-4">
+        <div className="bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.15)] border border-[#eadfd6] px-5 py-3.5 flex items-center gap-4">
           <div className="shrink-0">
             <div className="text-[10px] uppercase tracking-wide text-[#888] font-semibold">
               Price
@@ -803,7 +800,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
           <button
             type="button"
             onClick={() => handleAddToCart(false)}
-            className="px-4 py-2.5 rounded-xl bg-[#1a1a1a] text-white text-sm font-semibold shrink-0"
+            className="px-5 py-2.5 rounded-xl bg-[#350000] text-white text-sm font-semibold shrink-0"
           >
             Cart
           </button>
@@ -819,7 +816,7 @@ export function ProductDetailClient({ productId }: ProductDetailClientProps) {
 
       {toast && (
         <div className={cn(
-            "fixed bottom-20 left-1/2 -translate-x-1/2 w-max max-w-[92vw] text-center z-[9000] bg-[#2d0a0a] text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-xl pointer-events-none",
+            "fixed bottom-20 left-1/2 -translate-x-1/2 w-max max-w-[92vw] text-center z-[9000] bg-[#350000] text-white px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-xl pointer-events-none",
             showDock ? "md:bottom-32" : "md:bottom-8"
           )}>
           {toast}
