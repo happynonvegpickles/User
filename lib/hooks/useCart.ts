@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { CART_STORAGE_KEY } from "@/lib/firebase/config";
+import { CART_STORAGE_KEY, CART_DIRTY_KEY } from "@/lib/firebase/config";
 import type { CartItem } from "@/lib/types/product";
 
 function readCart(): CartItem[] {
@@ -51,31 +51,9 @@ if (typeof window !== "undefined") {
   window.addEventListener("hnvp-cart-change", notify);
 }
 
-/** Merge two carts by uniqueId, summing quantities. */
-export function mergeCartItems(a: CartItem[], b: CartItem[]): CartItem[] {
-  const map = new Map<string, CartItem>();
-  const put = (item: CartItem) => {
-    const key =
-      item.uniqueId || `${item.productId}_${item.weight || "default"}`;
-    const existing = map.get(key);
-    if (existing) {
-      map.set(key, {
-        ...existing,
-        ...item,
-        uniqueId: key,
-        quantity: existing.quantity + item.quantity,
-      });
-    } else {
-      map.set(key, { ...item, uniqueId: key });
-    }
-  };
-  a.forEach(put);
-  b.forEach(put);
-  return Array.from(map.values());
-}
-
 /** Replace local cart (used by cloud sync). */
-export function replaceLocalCart(items: CartItem[]) {
+export function replaceLocalCart(items: CartItem[], changed = false) {
+  if (changed) localStorage.setItem(CART_DIRTY_KEY, "1");
   writeCart(items);
   notify();
 }
@@ -86,6 +64,7 @@ export function useCart() {
   const setCart = useCallback(
     (updater: CartItem[] | ((prev: CartItem[]) => CartItem[])) => {
       const next = typeof updater === "function" ? updater(readCart()) : updater;
+      localStorage.setItem(CART_DIRTY_KEY, "1");
       writeCart(next);
       notify();
     },

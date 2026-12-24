@@ -13,3 +13,7 @@ export const firebaseConfig = {
 };
 
 export const CART_STORAGE_KEY = "hnvp_cart";
+/** uid the local cart was last synced with */
+export const CART_OWNER_KEY = "hnvp_cart_owner";
+/** set while the local cart has changes not yet saved to the cloud */
+export const CART_DIRTY_KEY = "hnvp_cart_dirty";

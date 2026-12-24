@@ -11,9 +11,11 @@ import {
   serverTimestamp,
   limit,
 } from "firebase/firestore";
-import { getClientDb } from "@/lib/firebase/client";
+import { getClientAuth, getClientDb } from "@/lib/firebase/client";
 import { useAuth } from "@/lib/hooks/useAuth";
 import type { CartItem } from "@/lib/types/product";
+import { replaceLocalCart } from "@/lib/hooks/useCart";
+import { shippingFeeFor } from "@/lib/pricing";
 import type { OrderDoc, ShippingAddress } from "@/lib/types/order";
 
 export function useOrders() {
@@ -77,7 +79,6 @@ export function useOrders() {
       items: CartItem[];
       address: ShippingAddress;
       note?: string;
-      shippingFee?: number;
     }) => {
       if (!user) throw new Error("Please sign in to place an order.");
       if (!params.items.length) throw new Error("Your cart is empty.");
@@ -86,8 +87,29 @@ export function useOrders() {
         (s, i) => s + i.price * i.quantity,
         0
       );
-      const shippingFee = params.shippingFee ?? (subtotal >= 999 ? 0 : 49);
+      const shippingFee = shippingFeeFor(subtotal);
       const total = subtotal + shippingFee;
+
+      const token = await getClientAuth().currentUser?.getIdToken();
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          items: params.items,
+          address: params.address,
+          note: params.note,
+          expectedTotal: total,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return data as { orderId: string; total: number; subtotal: number; shippingFee: number };
+      // Show the server's current prices so the customer can review them
+      if (res.status === 409 && data.items) replaceLocalCart(data.items, true);
+      if (data.code !== "server_not_configured") {
+        throw new Error(data.error || "Could not place order");
+      }
+      // Temporary: until FIREBASE_SERVICE_ACCOUNT is set, save from the browser
+      // as before. The published firestore.rules block this path.
 
       const db = getClientDb();
       const ref = await addDoc(collection(db, "orders"), {

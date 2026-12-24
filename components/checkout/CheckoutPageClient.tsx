@@ -8,6 +8,7 @@ import { useCart } from "@/lib/hooks/useCart";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useAuthModal } from "@/components/auth/AuthModalContext";
 import { useOrders } from "@/lib/hooks/useOrders";
+import { shippingFeeFor } from "@/lib/pricing";
 import type { ShippingAddress } from "@/lib/types/order";
 
 const emptyAddress: ShippingAddress = {
@@ -42,7 +43,7 @@ export function CheckoutPageClient() {
   const [error, setError] = useState<string | null>(null);
   const [doneId, setDoneId] = useState<string | null>(null);
 
-  const shippingFee = totalPrice >= 999 || totalPrice === 0 ? 0 : 49;
+  const shippingFee = shippingFeeFor(totalPrice);
   const grandTotal = totalPrice + shippingFee;
 
   const setField = (key: keyof ShippingAddress, value: string) => {
@@ -92,7 +93,6 @@ export function CheckoutPageClient() {
           pincode: address.pincode.trim(),
         },
         note: note.trim() || undefined,
-        shippingFee,
       });
       clearCart();
       setDoneId(result.orderId);

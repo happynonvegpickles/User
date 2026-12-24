@@ -1,113 +1,99 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { getClientDb } from "@/lib/firebase/client";
 import { useAuth } from "@/lib/hooks/useAuth";
-import {
-  useCart,
-  mergeCartItems,
-  replaceLocalCart,
-} from "@/lib/hooks/useCart";
-import { CART_STORAGE_KEY } from "@/lib/firebase/config";
+import { useCart, replaceLocalCart } from "@/lib/hooks/useCart";
+import { resolveCart } from "@/lib/cart-sync";
+import { CART_STORAGE_KEY, CART_OWNER_KEY, CART_DIRTY_KEY } from "@/lib/firebase/config";
 import type { CartItem } from "@/lib/types/product";
+
+function readLocal(): CartItem[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Save to the cloud; clear the dirty flag only if nothing changed meanwhile. */
+async function saveCart(uid: string, items: CartItem[]) {
+  const sent = JSON.stringify(items);
+  await setDoc(
+    doc(getClientDb(), "users", uid),
+    { cart: JSON.parse(sent), cartUpdatedAt: serverTimestamp() },
+    { merge: true }
+  );
+  if (JSON.stringify(readLocal()) === sent) localStorage.removeItem(CART_DIRTY_KEY);
+}
 
 /**
  * Keeps localStorage cart in sync with users/{uid}.cart when logged in.
- * - On login: merge cloud + local, write both
+ * - On page load: resolveCart() picks the right cart (never adds quantities)
  * - On cart change: debounced write to Firestore
+ * - On sign out: the local copy is cleared
  */
 export function CartCloudSync() {
-  const { user, isAuthenticated, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { cart } = useCart();
-  const syncedUid = useRef<string | null>(null);
-  const skipNextWrite = useRef(false);
+  const [syncedUid, setSyncedUid] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const uid = user?.uid ?? null;
 
-  // Merge on login / user change
   useEffect(() => {
     if (authLoading) return;
-    if (!isAuthenticated || !user) {
-      syncedUid.current = null;
+    if (!uid) {
+      if (localStorage.getItem(CART_OWNER_KEY)) {
+        localStorage.removeItem(CART_OWNER_KEY);
+        localStorage.removeItem(CART_DIRTY_KEY);
+        replaceLocalCart([]);
+      }
       return;
     }
-    if (syncedUid.current === user.uid) return;
 
     let cancelled = false;
     (async () => {
       try {
-        const db = getClientDb();
-        const ref = doc(db, "users", user.uid);
-        const snap = await getDoc(ref);
-        const cloudItems: CartItem[] = Array.isArray(snap.data()?.cart)
-          ? (snap.data()!.cart as CartItem[])
-          : [];
-
-        // Local cart at merge time
-        const localRaw =
-          typeof window !== "undefined"
-            ? localStorage.getItem(CART_STORAGE_KEY)
-            : null;
-        let localItems: CartItem[] = [];
-        try {
-          localItems = localRaw ? JSON.parse(localRaw) : [];
-          if (!Array.isArray(localItems)) localItems = [];
-        } catch {
-          localItems = [];
-        }
-
-        const merged = mergeCartItems(cloudItems, localItems);
+        const snap = await getDoc(doc(getClientDb(), "users", uid));
         if (cancelled) return;
-
-        skipNextWrite.current = true;
-        replaceLocalCart(merged);
-        syncedUid.current = user.uid;
-
-        await setDoc(
-          ref,
-          {
-            cart: merged,
-            cartUpdatedAt: serverTimestamp(),
-          },
-          { merge: true }
-        );
+        const cloud = snap.data()?.cart;
+        const next = resolveCart({
+          cloud: Array.isArray(cloud) ? (cloud as CartItem[]) : [],
+          local: readLocal(),
+          owner: localStorage.getItem(CART_OWNER_KEY),
+          uid,
+          dirty: localStorage.getItem(CART_DIRTY_KEY) === "1",
+        });
+        localStorage.setItem(CART_OWNER_KEY, uid);
+        replaceLocalCart(next);
+        await saveCart(uid, next);
+        if (!cancelled) setSyncedUid(uid);
       } catch (err) {
-        console.error("[CartCloudSync] merge failed", err);
-        // Still mark synced so we don't loop forever
-        syncedUid.current = user.uid;
+        // Leave unsynced so a failed read can never overwrite the cloud cart
+        console.error("[CartCloudSync] sync failed", err);
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [authLoading, isAuthenticated, user]);
+  }, [authLoading, uid]);
 
-  // Debounced cloud write on cart changes (after initial sync)
   useEffect(() => {
-    if (!isAuthenticated || !user || syncedUid.current !== user.uid) return;
-    if (skipNextWrite.current) {
-      skipNextWrite.current = false;
-      return;
-    }
+    if (!uid || syncedUid !== uid) return;
+    if (localStorage.getItem(CART_DIRTY_KEY) !== "1") return;
 
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      const db = getClientDb();
-      setDoc(
-        doc(db, "users", user.uid),
-        {
-          cart,
-          cartUpdatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      ).catch((err) => console.error("[CartCloudSync] write failed", err));
+      saveCart(uid, cart).catch((err) => console.error("[CartCloudSync] write failed", err));
     }, 600);
 
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [cart, isAuthenticated, user]);
+  }, [cart, uid, syncedUid]);
 
   return null;
 }

@@ -137,8 +137,8 @@ export function WishlistPageClient() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {products.map((p) => {
               const price =
-                p.minPrice ??
                 p.variants?.[0]?.price ??
+                p.minPrice ??
                 (typeof p.price === "number" ? p.price : 0);
               return (
                 <div
@@ -171,6 +171,7 @@ export function WishlistPageClient() {
                         onClick={() => {
                           addItem({
                             productId: p.id,
+                            weight: p.variants?.[0]?.weight,
                             name: p.name,
                             price: Number(price) || 0,
                             image: p.image || "",

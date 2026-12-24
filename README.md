@@ -52,3 +52,16 @@ lib/           # Firebase, hooks, types
 public/        # Static assets + PWA manifest
 task.md        # Migration phase tracker
 ```
+
+## Order security setup
+
+Orders are priced and saved by `/api/orders`. Do these steps in order.
+
+1. Firebase console → Project settings → Service accounts → Generate new private key.
+2. In the host's environment variables add `FIREBASE_SERVICE_ACCOUNT` with the whole JSON file as its value. Keep it secret: never commit it or prefix it with `NEXT_PUBLIC_`. Redeploy.
+3. Place a test order.
+4. Compare `firestore.rules` with the rules now in the console, then publish: `npx firebase-tools deploy --only firestore --project <project-id>`.
+
+The rules only let accounts with the custom claim `admin: true` change products, categories, combos, the landing page or order status from a browser.
+
+Run the cart and pricing tests with `npm test`.
