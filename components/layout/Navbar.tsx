@@ -192,6 +192,11 @@ export function Navbar() {
                           />
                           <div className="flex-1 min-w-0">
                             <p className="font-semibold text-sm truncate">{item.name}</p>
+                            {item.comboItems && (
+                              <p className="text-xs text-[var(--text-light)] line-clamp-2 pr-6">
+                                {item.comboItems.map((c) => c.name).join(", ")}
+                              </p>
+                            )}
                             <p className="font-bold text-[15px] text-[var(--brand-primary)]">
                               {formatPrice(item.price)}
                             </p>

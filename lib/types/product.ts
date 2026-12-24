@@ -23,6 +23,8 @@ export interface CartItem {
   /** productId_weight for matching cart lines */
   uniqueId?: string;
   note?: string;
+  /** Set on combo lines: the pickles packed inside this one combo */
+  comboItems?: { id: string; name: string }[];
 }
 
 /** Full product document from Firestore `products/{id}` */

@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import type { ComboDoc, CategoryProduct } from "@/lib/types/landing";
 import { useCart } from "@/lib/hooks/useCart";
 import { cn } from "@/lib/utils/cn";
@@ -19,6 +20,7 @@ export function ComboSection({ combo, productsMap = {} }: ComboSectionProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const { addItem } = useCart();
+  const router = useRouter();
 
   const toggle = useCallback(
     (id: string) => {
@@ -41,33 +43,37 @@ export function ComboSection({ combo, productsMap = {} }: ComboSectionProps) {
   const circumference = 2 * Math.PI * 20;
   const strokeDash = circumference * (1 - progress);
 
-  const selectedNames = useMemo(() => {
-    return items
-      .filter((i) => selected.has(i.id))
-      .map((i) => i.name)
-      .join(", ");
-  }, [items, selected]);
-
   const handleAddToCart = () => {
     if (!ready) return;
     const picked = items.filter((i) => selected.has(i.id));
-    picked.forEach((item) => {
+    const itemsTotal = picked.reduce((sum, item) => {
       const fromMap = productsMap[item.id];
-      const price =
-        Number(item.price) ||
-        Number(fromMap?.minPrice) ||
-        Number(fromMap?.variants?.[0]?.price) ||
-        0;
-      addItem({
-        productId: item.id,
-        name: item.name || fromMap?.name || "Combo pickle",
-        image: item.image || fromMap?.image || "https://placehold.co/200",
-        price,
-        weight: "combo",
-        quantity: 1,
-      });
+      return (
+        sum +
+        (Number(item.price) ||
+          Number(fromMap?.minPrice) ||
+          Number(fromMap?.variants?.[0]?.price) ||
+          0)
+      );
+    }, 0);
+    // One cart line per distinct selection, so different mixes stay separate
+    const lineId = `combo:${combo.id}:${picked.map((i) => i.id).sort().join("+")}`;
+    const first = picked[0];
+    addItem({
+      productId: lineId,
+      uniqueId: lineId,
+      name: combo.name || "Pickle Combo",
+      image:
+        first.image || productsMap[first.id]?.image || "https://placehold.co/200",
+      price: Number(combo.price) || itemsTotal,
+      weight: "combo",
+      comboItems: picked.map((i) => ({
+        id: i.id,
+        name: i.name || productsMap[i.id]?.name || "Pickle",
+      })),
+      quantity: 1,
     });
-    setToast(`🛒 ${selectedNames} added to cart!`);
+    setToast(`🛒 ${combo.name || "Pickle Combo"} added to cart!`);
     setTimeout(() => setToast(null), 2500);
   };
 
@@ -218,8 +224,8 @@ export function ComboSection({ combo, productsMap = {} }: ComboSectionProps) {
                   <button
                     type="button"
                     onClick={() => {
-                      const ids = Array.from(selected).join(",");
-                      window.location.href = `/checkout?comboId=${combo.id}&items=${encodeURIComponent(ids)}`;
+                      handleAddToCart();
+                      router.push("/checkout");
                     }}
                     className="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold hover:bg-[var(--brand-secondary)] transition-colors"
                   >

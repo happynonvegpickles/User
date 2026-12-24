@@ -101,6 +101,7 @@ export function useOrders() {
           image: i.image || "",
           quantity: i.quantity,
           weight: i.weight || "",
+          ...(i.comboItems ? { comboItems: i.comboItems } : {}),
           uniqueId: i.uniqueId || `${i.productId}_${i.weight || "default"}`,
         })),
         subtotal,

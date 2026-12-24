@@ -340,6 +340,11 @@ export function CheckoutPageClient() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium line-clamp-2">{item.name}</p>
+                    {item.comboItems && (
+                      <p className="text-xs text-[var(--text-light)]">
+                        {item.comboItems.map((c) => c.name).join(", ")}
+                      </p>
+                    )}
                     <p className="text-[var(--text-light)] text-xs">
                       {item.weight ? `${item.weight} · ` : ""}Qty {item.quantity}
                     </p>

@@ -156,6 +156,11 @@ export function OrdersPageClient() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-medium line-clamp-1">{item.name}</p>
+                      {item.comboItems && (
+                        <p className="text-xs text-[var(--text-light)]">
+                          {item.comboItems.map((c) => c.name).join(", ")}
+                        </p>
+                      )}
                       <p className="text-xs text-[var(--text-light)]">
                         Qty {item.quantity}
                         {item.weight ? ` · ${item.weight}` : ""}
